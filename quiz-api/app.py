@@ -5,10 +5,12 @@ from jwt_utils import build_token
 import hashlib
 import os
 
+"""
 if not os.path.exists('.env'):
 	print("Error: .env file not found. Please create one.")
 	exit(1)
 load_dotenv()
+"""
 
 def get_hashed_password(password):
 	if not password:
