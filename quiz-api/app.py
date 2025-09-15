@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 from flask import Flask, request
 from flask_cors import CORS
 from jwt_utils import build_token, decode_token
+import db_utils
 import hashlib
 import os
 
@@ -58,8 +59,18 @@ def PostQuestions():
 		return e.message, 401
 	
 	payload = request.get_json()
-	#  Faire la fonction qui permet d'ajouter les questions à la base de données depuis question_service.py
 	print(f"Received questions: {payload}")
+	db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+	if not db_connection:
+		print("Error: Could not connect to the database.")
+		return "Server configuration error", 500
+	result = db_utils.execute_query(db_connection, f"insert into Question (text, title, image, position) values (?, ?, ?, ?)", (payload.get("text"), payload.get("title"), payload.get("image"), payload.get("position")))
+	if not result:
+		print("Error: Could not execute query.")
+		db_utils.close_connection(db_connection)
+		return "Server configuration error", 500
+	db_utils.close_connection(db_connection)
+	
 	return {"status": "success"}, 200 # Il faut aussi retourner l'id BDD de la question crée
 
 if __name__ == "__main__":
