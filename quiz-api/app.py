@@ -82,12 +82,24 @@ def PostQuestions():
 		if not db_connection:
 			print("Error: Could not connect to the database.")
 			return "Server configuration error", 500
+
+		# Vérifie si la position est valide
+		total_questions = db_utils.count_questions(db_connection)
+		if total_questions is None or question.position > total_questions + 1:
+			db_utils.close_connection(db_connection)
+			return "Invalid position: exceeds total number of questions.", 400
+
+		# Décale les positions si nécessaire
+		if not db_utils.shift_positions(db_connection, question.position):
+			db_utils.close_connection(db_connection)
+			return "Server configuration error", 500
+
 		result = db_utils.insert_question_and_answers(db_connection, question, answers)
 		if not result:
 			db_utils.close_connection(db_connection)
 			return "Server configuration error", 500
+
 		db_utils.close_connection(db_connection)
-		
 		return {"status": "success", "id": id}, 200
 
 	except Exception as e:

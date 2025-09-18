@@ -47,3 +47,27 @@ def insert_question_and_answers(db_connection, question, answers):
         print(f"Error during transaction: {e}")
         db_connection.rollback()
         return None
+
+def shift_positions(db_connection, start_position):
+    try:
+        cursor = db_connection.cursor()
+        cursor.execute(
+            "UPDATE Question SET position = position + 1 WHERE position >= ?",
+            (start_position,)
+        )
+        db_connection.commit()
+        return True
+    except sqlite3.Error as e:
+        print(f"Error shifting positions: {e}")
+        db_connection.rollback()
+        return False
+
+def count_questions(db_connection):
+    try:
+        cursor = db_connection.cursor()
+        cursor.execute("SELECT COUNT(*) FROM Question;")
+        result = cursor.fetchone()
+        return result[0] if result else 0
+    except sqlite3.Error as e:
+        print(f"Error counting questions: {e}")
+        return None
