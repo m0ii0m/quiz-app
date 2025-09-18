@@ -1,3 +1,5 @@
+from models import Question, Answer
+from datetime import datetime
 from dotenv import load_dotenv
 from flask import Flask, request
 from flask_cors import CORS
@@ -60,18 +62,39 @@ def PostQuestions():
 	
 	payload = request.get_json()
 	print(f"Received questions: {payload}")
-	db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
-	if not db_connection:
-		print("Error: Could not connect to the database.")
-		return "Server configuration error", 500
-	result = db_utils.execute_query(db_connection, f"insert into Question (text, title, image, position) values (?, ?, ?, ?)", (payload.get("text"), payload.get("title"), payload.get("image"), payload.get("position")))
-	if not result:
-		print("Error: Could not execute query.")
-		db_utils.close_connection(db_connection)
-		return "Server configuration error", 500
-	db_utils.close_connection(db_connection)
+	id = int(datetime.now().strftime("%Y%m%d%H%M%S"))
+	print(f"Generated question id: {id}")
+	question = Question(id, payload.get("title"), payload.get("image"), payload.get("text"), payload.get("position"))
+	answers = Answer(
+		id,
+		payload.get("possibleAnswers")[0].get("text"),
+		payload.get("possibleAnswers")[0].get("isCorrect"),
+		payload.get("possibleAnswers")[1].get("text"),
+		payload.get("possibleAnswers")[1].get("isCorrect"),
+		payload.get("possibleAnswers")[2].get("text"),
+		payload.get("possibleAnswers")[2].get("isCorrect"),
+		payload.get("possibleAnswers")[3].get("text"),
+		payload.get("possibleAnswers")[3].get("isCorrect")
+		)
 	
-	return {"status": "success"}, 200 # Il faut aussi retourner l'id BDD de la question crée
+	try:
+		db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+		if not db_connection:
+			print("Error: Could not connect to the database.")
+			return "Server configuration error", 500
+		result = db_utils.insert_question_and_answers(db_connection, question, answers)
+		if not result:
+			db_utils.close_connection(db_connection)
+			return "Server configuration error", 500
+		db_utils.close_connection(db_connection)
+		
+		return {"status": "success", "id": id}, 200
+
+	except Exception as e:
+		print(f"Error: {e}")
+		if db_connection:
+			db_utils.close_connection(db_connection)
+		return "Server configuration error", 500
 
 if __name__ == "__main__":
     app.run()
