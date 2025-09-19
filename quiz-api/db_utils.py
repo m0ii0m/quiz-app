@@ -37,7 +37,6 @@ def insert_question_and_answers(db_connection, question, answers):
         )
         cursor.execute(
             "INSERT INTO Answer (question_id, text_1, is_correct_1, text_2, is_correct_2, text_3, is_correct_3, text_4, is_correct_4) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-
             (question.id, answers.text_1, answers.is_correct_1, answers.text_2, answers.is_correct_2, answers.text_3, answers.is_correct_3, answers.text_4, answers.is_correct_4)
         )
         db_connection.commit()

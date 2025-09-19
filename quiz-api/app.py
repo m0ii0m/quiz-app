@@ -62,8 +62,8 @@ def PostQuestions():
 	
 	payload = request.get_json()
 	print(f"Received questions: {payload}")
-	question = Question(payload)
-	answers = Answers(question.id, payload)
+	question = Question.from_payload(payload)
+	answers = Answers.from_payload(question.id, payload)
 	
 	try:
 		db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
