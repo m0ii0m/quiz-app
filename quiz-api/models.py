@@ -19,6 +19,16 @@ class Question:
             position    = payload.get("position")
         )
 
+    @classmethod
+    def from_row(cls, raw: tuple):
+        return cls(
+            id       = raw[0],
+            text     = raw[1],
+            title    = raw[2],
+            image    = raw[3],
+            position = raw[4]
+        )
+
     def to_dict(self):
         return {
             "id"      : self.id,
@@ -52,6 +62,16 @@ class Answers:
             is_correct_3    = payload.get("possibleAnswers")[2].get("isCorrect"),
             text_4          = payload.get("possibleAnswers")[3].get("text"),
             is_correct_4    = payload.get("possibleAnswers")[3].get("isCorrect")
+        )
+
+    @classmethod
+    def from_row(cls, raw: tuple):
+        return cls(
+            question_id = raw[0],
+            text_1      = raw[5],  is_correct_1=bool(raw[6]),
+            text_2      = raw[7],  is_correct_2=bool(raw[8]),
+            text_3      = raw[9],  is_correct_3=bool(raw[10]),
+            text_4      = raw[11], is_correct_4=bool(raw[12])
         )
 
     def to_dict(self):
