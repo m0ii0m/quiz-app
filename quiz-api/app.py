@@ -36,6 +36,41 @@ def GetQuizInfo():
 	return {"size": 0, "scores": []}, 200
 
 
+@app.route('/questions', methods=['GET'])
+def GetQuestionsByPosition():
+    try:
+        position = request.args.get('position', default=None, type=int)
+        if not position:
+            return "No position provided", 400
+
+        db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+        if not db_connection:
+            print("Error: Could not connect to the database.")
+            return "Server configuration error", 500
+
+		# Vérifie si la position est valide 
+        total_questions = db_utils.count_questions(db_connection)
+        if position < 1 or position > total_questions:
+            db_utils.close_connection(db_connection)
+            return "Question not found", 404
+		
+        question, answers = db_utils.get_questions_and_answers_by_position(db_connection, position)
+        db_utils.close_connection(db_connection)
+
+        if question and answers:
+            response = question.to_dict()
+            response.update(answers.to_dict())
+            return response, 200
+        else:
+            return "Question not found", 404
+
+    except Exception as e:
+        print(f"Error: {e}")
+        if db_connection:
+            db_utils.close_connection(db_connection)
+        return "Server configuration error", 500
+
+
 @app.route('/questions/<int:id>', methods=['GET'])
 def GetQuestionById(id):
 	try:
@@ -44,7 +79,7 @@ def GetQuestionById(id):
 			print("Error: Could not connect to the database.")
 			return "Server configuration error", 500
 
-		question, answers = db_utils.get_question_and_answers(db_connection, id)
+		question, answers = db_utils.get_question_and_answers_by_id(db_connection, id)
 		db_utils.close_connection(db_connection)
 
 		if question and answers:
