@@ -1,5 +1,4 @@
-from models import Question, Answer
-from datetime import datetime
+from models import Question, Answers
 from dotenv import load_dotenv
 from flask import Flask, request
 from flask_cors import CORS
@@ -20,6 +19,7 @@ def get_hashed_password(password):
 		return None
 	res = hashlib.md5(password.encode('UTF-8'))
 	return res.digest()
+
 
 app = Flask(__name__)
 CORS(app)
@@ -62,20 +62,8 @@ def PostQuestions():
 	
 	payload = request.get_json()
 	print(f"Received questions: {payload}")
-	id = int(datetime.now().strftime("%Y%m%d%H%M%S"))
-	print(f"Generated question id: {id}")
-	question = Question(id, payload.get("title"), payload.get("image"), payload.get("text"), payload.get("position"))
-	answers = Answer(
-		id,
-		payload.get("possibleAnswers")[0].get("text"),
-		payload.get("possibleAnswers")[0].get("isCorrect"),
-		payload.get("possibleAnswers")[1].get("text"),
-		payload.get("possibleAnswers")[1].get("isCorrect"),
-		payload.get("possibleAnswers")[2].get("text"),
-		payload.get("possibleAnswers")[2].get("isCorrect"),
-		payload.get("possibleAnswers")[3].get("text"),
-		payload.get("possibleAnswers")[3].get("isCorrect")
-		)
+	question = Question(payload)
+	answers = Answers(question.id, payload)
 	
 	try:
 		db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
@@ -100,7 +88,7 @@ def PostQuestions():
 			return "Server configuration error", 500
 
 		db_utils.close_connection(db_connection)
-		return {"status": "success", "id": id}, 200
+		return {"status": "success", "id": question.id}, 200
 
 	except Exception as e:
 		print(f"Error: {e}")
