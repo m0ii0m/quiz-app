@@ -9,6 +9,13 @@ onMounted(async () => {
 });
 </script>
 
+<style></style>
+;
+
 <template>
   <h1>Home page</h1>
+  <div v-for="scoreEntry in registeredScores" v-bind:key="scoreEntry.date">
+    {{ scoreEntry.playerName }} - {{ scoreEntry.score }}
+  </div>
+  <router-link to="/new-quiz">Démarrer le quiz !</router-link>
 </template>
