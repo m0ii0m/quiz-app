@@ -90,3 +90,30 @@ def shift_positions(db_connection, start_position):
         print(f"Error shifting positions: {e}")
         db_connection.rollback()
         return False
+
+def delete_question_and_answers(db_connection, identifier):
+    try:
+        cursor = db_connection.cursor()
+        query = "DELETE FROM Question WHERE id = ?"
+
+        cursor.execute("SELECT id, position FROM Question WHERE id = ?", (identifier,))
+        row = cursor.fetchone()
+        if not row:
+            print("Error: Question not found.")
+            return False
+
+        question_id, position = row
+
+        cursor.execute("UPDATE Question SET position = position - 1 WHERE position > ?", (position,))
+
+        cursor.execute("DELETE FROM Answers WHERE question_id = ?", (question_id,))
+
+        cursor.execute(query, (identifier,))
+
+        db_connection.commit()
+        return True
+
+    except sqlite3.Error as e:
+        print(f"Error deleting question and answers: {e}")
+        db_connection.rollback()
+        return False
