@@ -180,6 +180,39 @@ def DeleteQuestionById(id):
         if db_connection:
             db_utils.close_connection(db_connection)
         return "Server configuration error", 500
+    
+
+@app.route('/questions/all', methods=['DELETE'])
+def DeleteAllQuestions():
+	try:
+		token = extract_and_decode_token(request)
+	except Exception as e:
+		return str(e), 401
+
+	try:
+		db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+		if not db_connection:
+			print("Error: Could not connect to the database.")
+			return "Server configuration error", 500
+
+		result = db_utils.execute_query(db_connection, "DELETE FROM Answers;")
+		if result is None:
+			db_utils.close_connection(db_connection)
+			return "Server configuration error", 500
+
+		result = db_utils.execute_query(db_connection, "DELETE FROM Question;")
+		if result is None:
+			db_utils.close_connection(db_connection)
+			return "Server configuration error", 500
+
+		db_utils.close_connection(db_connection)
+		return {"status": "success"}, 204
+
+	except Exception as e:
+		print(f"Error: {e}")
+		if db_connection:
+			db_utils.close_connection(db_connection)
+		return "Server configuration error", 500
 
 
 if __name__ == "__main__":
