@@ -38,17 +38,17 @@ def execute_query(db_connection, query, params=()):
         cur.execute('rollback')
         return None
     
-def get_question_and_answers_by_id(db_connection, question_id):
+def get_question_and_answers(db_connection, identifier, by_position=False):
     try:
         cursor = db_connection.cursor()
-        cursor.execute(
+        query = (
             "SELECT q.id, q.text, q.title, q.image, q.position, "
             "a.text_1, a.is_correct_1, a.text_2, a.is_correct_2, "
             "a.text_3, a.is_correct_3, a.text_4, a.is_correct_4 "
             "FROM Question q JOIN Answers a ON q.id = a.question_id "
-            "WHERE q.id = ?",
-            (question_id,)
+            f"WHERE q.{'position' if by_position else 'id'} = ?"
         )
+        cursor.execute(query, (identifier,))
         row = cursor.fetchone()
         if row:
             return Question.from_row(row), Answers.from_row(row)
@@ -57,25 +57,6 @@ def get_question_and_answers_by_id(db_connection, question_id):
         print(f"Error fetching question and answers: {e}")
         return None, None
     
-def get_questions_and_answers_by_position(db_connection, position):
-    try:
-        cursor = db_connection.cursor()
-        cursor.execute(
-            "SELECT q.id, q.text, q.title, q.image, q.position, "
-            "a.text_1, a.is_correct_1, a.text_2, a.is_correct_2, "
-            "a.text_3, a.is_correct_3, a.text_4, a.is_correct_4 "
-            "FROM Question q JOIN Answers a ON q.id = a.question_id "
-            "WHERE q.position = ?",
-            (position,)
-        )
-        row = cursor.fetchone()
-        if row:
-            return Question.from_row(row), Answers.from_row(row)
-        return None, None
-    except sqlite3.Error as e:
-        print(f"Error fetching question and answers: {e}")
-        return None, None
-
 def insert_question_and_answers(db_connection, question, answers):
     try:
         cursor = db_connection.cursor()
