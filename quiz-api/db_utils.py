@@ -117,3 +117,49 @@ def delete_question_and_answers(db_connection, identifier):
         print(f"Error deleting question and answers: {e}")
         db_connection.rollback()
         return False
+
+def update_question_and_answers(db_connection, question_id, question, answers):
+    try:
+        cursor = db_connection.cursor()
+
+        cursor.execute("SELECT COUNT(*) FROM Question WHERE id = ?", (question_id,))
+        if cursor.fetchone()[0] == 0:
+            print(f"Error: Question with id {question_id} does not exist.")
+            return False
+
+        if not shift_positions(db_connection, question.position):
+            return False
+
+        cursor.execute(
+            "UPDATE Question SET text = ?, title = ?, image = ?, position = ? WHERE id = ?",
+            (
+                question.text,
+                question.title,
+                question.image,
+                question.position,
+                question_id,
+            ),
+        )
+        cursor.execute(
+            "UPDATE Answers SET text_1 = ?, is_correct_1 = ?, text_2 = ?, is_correct_2 = ?, "
+            "text_3 = ?, is_correct_3 = ?, text_4 = ?, is_correct_4 = ? WHERE question_id = ?",
+            (
+                answers.text_1,
+                answers.is_correct_1,
+                answers.text_2,
+                answers.is_correct_2,
+                answers.text_3,
+                answers.is_correct_3,
+                answers.text_4,
+                answers.is_correct_4,
+                question_id,
+            ),
+        )
+
+        db_connection.commit()
+        return True
+
+    except sqlite3.Error as e:
+        print(f"Error updating question and answers: {e}")
+        db_connection.rollback()
+        return False

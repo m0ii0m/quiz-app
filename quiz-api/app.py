@@ -213,6 +213,39 @@ def DeleteAllQuestions():
 		if db_connection:
 			db_utils.close_connection(db_connection)
 		return "Server configuration error", 500
+     
+
+@app.route('/questions/<int:id>', methods=['PUT'])
+def UpdateQuestionById(id):
+    try:
+        token = extract_and_decode_token(request)
+    except Exception as e:
+        return str(e), 401
+    
+    payload = request.get_json()
+    print(f"Received questions: {payload}")
+    question = Question.from_payload(payload)
+    answers = Answers.from_payload(question.id, payload)
+
+    try:
+        db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+        if not db_connection:
+            print("Error: Could not connect to the database.")
+            return "Server configuration error", 500
+
+        result = db_utils.update_question_and_answers(db_connection, id, question, answers)
+        db_utils.close_connection(db_connection)
+
+        if result:
+            return {"status": "success"}, 204
+        else:
+            return "Question not found", 404
+
+    except Exception as e:
+        print(f"Error: {e}")
+        if db_connection:
+            db_utils.close_connection(db_connection)
+        return "Server configuration error", 500
 
 
 if __name__ == "__main__":
