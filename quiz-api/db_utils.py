@@ -122,13 +122,24 @@ def update_question_and_answers(db_connection, question_id, question, answers):
     try:
         cursor = db_connection.cursor()
 
-        cursor.execute("SELECT COUNT(*) FROM Question WHERE id = ?", (question_id,))
-        if cursor.fetchone()[0] == 0:
+        cursor.execute("SELECT position FROM Question WHERE id = ?", (question_id,))
+        current_position = cursor.fetchone()
+        if not current_position:
             print(f"Error: Question with id {question_id} does not exist.")
             return False
 
-        if not shift_positions(db_connection, question.position):
-            return False
+        current_position = current_position[0]
+
+        if question.position < current_position:
+            cursor.execute(
+                "UPDATE Question SET position = position + 1 WHERE position >= ? AND position < ?",
+                (question.position, current_position),
+            )
+        elif question.position > current_position:
+            cursor.execute(
+                "UPDATE Question SET position = position - 1 WHERE position > ? AND position <= ?",
+                (current_position, question.position),
+            )
 
         cursor.execute(
             "UPDATE Question SET text = ?, title = ?, image = ?, position = ? WHERE id = ?",
