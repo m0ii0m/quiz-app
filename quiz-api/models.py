@@ -89,3 +89,49 @@ class Answers:
             "question_id": self.question_id,
             "possibleAnswers": possible_answers
         }
+    
+    def get_correct_answer_index(self):
+        if self.is_correct_1:
+            return 1
+        elif self.is_correct_2:
+            return 2
+        elif self.is_correct_3:
+            return 3
+        elif self.is_correct_4:
+            return 4
+        else:
+            return None
+
+class Participation:
+    def __init__(self, player_name: str, score: int):
+        self.player_name = player_name
+        self.score = score
+
+    @classmethod
+    def from_payload(cls, payload: dict, total_questions: int, correct_answers: list):
+        answers = payload.get("answers", [])
+
+        print(f"Total questions: {total_questions}, Answers provided: {answers}, Correct answers: {correct_answers}")
+
+        if len(answers) != total_questions:
+            raise ValueError("The number of answers does not match the total number of questions.")
+
+        score = sum(1 for i, answer in enumerate(answers) if i < len(correct_answers) and answer == correct_answers[i])
+
+        return cls(
+            player_name=payload.get("playerName"),
+            score=score
+        )
+
+    @classmethod
+    def from_row(cls, raw: tuple):
+        return cls(
+            player_name=raw[0],
+            score=raw[1]
+        )
+
+    def to_dict(self):
+        return {
+            "playerName": self.player_name,
+            "score": self.score
+        }

@@ -1,4 +1,4 @@
-from models import Question, Answers
+from models import *
 from dotenv import load_dotenv
 from flask import Flask, request
 from flask_cors import CORS
@@ -27,7 +27,30 @@ def hello_world():
 
 @app.route('/quiz-info', methods=['GET'])
 def GetQuizInfo():
-    return {"size": 0, "scores": []}, 200
+    try:
+        db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+        if not db_connection:
+            print("Error: Could not connect to the database.")
+            return "Server configuration error", 500
+
+        size = db_utils.count_questions(db_connection)
+        if size is None:
+            db_utils.close_connection(db_connection)
+            return "Error fetching question count", 500
+
+        cursor = db_connection.cursor()
+        cursor.execute("SELECT player_name, score FROM Participation ORDER BY score DESC;")
+        rows = cursor.fetchall()
+        scores = [Participation.from_row(row).to_dict() for row in rows]
+
+        db_utils.close_connection(db_connection)
+        return {"size": size, "scores": scores}, 200
+
+    except Exception as e:
+        print(f"Error: {e}")
+        if db_connection:
+            db_utils.close_connection(db_connection)
+        return "Server configuration error", 500
 
 
 def GetQuestion(identifier, by_position=False):
@@ -154,6 +177,48 @@ def PostRebuildDB():
         return "Server configuration error", 500
     
 
+@app.route('/participations', methods=['POST'])
+def PostParticipation():
+    payload = request.get_json()
+    print(f"Received participation: {payload}")
+
+    try:
+        db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+        if not db_connection:
+            print("Error: Could not connect to the database.")
+            return "Server configuration error", 500
+
+        total_questions = db_utils.count_questions(db_connection)
+        if total_questions is None:
+            db_utils.close_connection(db_connection)
+            return "Error fetching question count", 500
+
+        correct_answers = db_utils.get_all_correct_answers(db_connection)
+        if correct_answers is []:
+            db_utils.close_connection(db_connection)
+            return "Error fetching correct answers", 500
+
+        try:
+            participation = Participation.from_payload(payload, total_questions, correct_answers)
+        except ValueError as e:
+            db_utils.close_connection(db_connection)
+            return str(e), 400
+
+        result = db_utils.insert_participation(db_connection, participation)
+        db_utils.close_connection(db_connection)
+
+        if result:
+            return {"status": "success", **participation.to_dict()}, 200
+        else:
+            return "Server configuration error", 500
+
+    except Exception as e:
+        print(f"Error: {e}")
+        if db_connection:
+            db_utils.close_connection(db_connection)
+        return "Server configuration error", 500
+    
+
 @app.route('/questions/<int:id>', methods=['DELETE'])
 def DeleteQuestionById(id):
     try:
@@ -213,6 +278,33 @@ def DeleteAllQuestions():
 		if db_connection:
 			db_utils.close_connection(db_connection)
 		return "Server configuration error", 500
+     
+
+@app.route('/participations/all', methods=['DELETE'])
+def DeleteAllParticipations():
+	try:
+		token = extract_and_decode_token(request)
+	except Exception as e:
+		return str(e), 401
+
+	try:
+		db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+		if not db_connection:
+			print("Error: Could not connect to the database.")
+			return "Server configuration error", 500
+
+		result = db_utils.execute_query(db_connection, "DELETE FROM Participation;")
+		if result is None:
+			db_utils.close_connection(db_connection)
+			return "Server configuration error", 500
+
+		db_utils.close_connection(db_connection)
+		return {"status": "success"}, 204
+
+	except Exception as e:
+		print(f"Error: {e}")
+		if db_connection:
+			db_utils.close_connection(db_connection)
      
 
 @app.route('/questions/<int:id>', methods=['PUT'])

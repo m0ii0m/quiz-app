@@ -6,6 +6,7 @@ def close_connection(db_connection):
     if db_connection:
         db_connection.close()
 
+
 def count_questions(db_connection):
     try:
         cursor = db_connection.cursor()
@@ -16,6 +17,7 @@ def count_questions(db_connection):
         print(f"Error counting questions: {e}")
         return None
 
+
 def create_connection(db_file):
     db_connection = None
     try:
@@ -25,6 +27,7 @@ def create_connection(db_file):
     except sqlite3.Error as e:
         print(e)
         return None
+
 
 def execute_query(db_connection, query, params=()):
     cur = db_connection.cursor()
@@ -37,7 +40,8 @@ def execute_query(db_connection, query, params=()):
         print(f"Error executing query: {e}")
         cur.execute('rollback')
         return None
-    
+
+
 def get_question_and_answers(db_connection, identifier, by_position=False):
     try:
         cursor = db_connection.cursor()
@@ -56,7 +60,8 @@ def get_question_and_answers(db_connection, identifier, by_position=False):
     except sqlite3.Error as e:
         print(f"Error fetching question and answers: {e}")
         return None, None
-    
+
+
 def insert_question_and_answers(db_connection, question, answers):
     try:
         cursor = db_connection.cursor()
@@ -77,6 +82,7 @@ def insert_question_and_answers(db_connection, question, answers):
         db_connection.rollback()
         return None
 
+
 def shift_positions(db_connection, start_position):
     try:
         cursor = db_connection.cursor()
@@ -90,6 +96,7 @@ def shift_positions(db_connection, start_position):
         print(f"Error shifting positions: {e}")
         db_connection.rollback()
         return False
+
 
 def delete_question_and_answers(db_connection, identifier):
     try:
@@ -117,6 +124,7 @@ def delete_question_and_answers(db_connection, identifier):
         print(f"Error deleting question and answers: {e}")
         db_connection.rollback()
         return False
+
 
 def update_question_and_answers(db_connection, question_id, question, answers):
     try:
@@ -174,3 +182,40 @@ def update_question_and_answers(db_connection, question_id, question, answers):
         print(f"Error updating question and answers: {e}")
         db_connection.rollback()
         return False
+  
+
+def insert_participation(db_connection, participation):
+    try:
+        cursor = db_connection.cursor()
+        cursor.execute(
+            "INSERT INTO Participation (player_name, score) VALUES (?, ?)",
+            (participation.player_name, participation.score)
+        )
+        db_connection.commit()
+        return cursor.lastrowid
+    except sqlite3.Error as e:
+        print(f"Error inserting participation: {e}")
+        db_connection.rollback()
+        return None
+
+
+def get_all_correct_answers(db_connection):
+    try:
+        cursor = db_connection.cursor()
+        cursor.execute("SELECT id FROM Question ORDER BY position;")
+        question_ids = cursor.fetchall()
+
+        all_correct_answers = []
+        for question_id in question_ids:
+            question, answers = get_question_and_answers(db_connection, question_id[0])
+            if question and answers:
+                correct_answer_index = answers.get_correct_answer_index()
+                all_correct_answers.append(correct_answer_index)
+            else:
+                print(f"No answers found for question ID {question_id[0]}")
+                raise sqlite3.Error
+
+        return all_correct_answers
+    except sqlite3.Error as e:
+        print(f"Error fetching all correct answers by position: {e}")
+        return []
