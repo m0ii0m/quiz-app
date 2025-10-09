@@ -9,12 +9,11 @@ onMounted(async () => {
   try {
     //J'appelle le service
     const response = await quizApiService.getQuizInfo();
-    //const response = await quizApiService.getQuestion(20251003162206); --- IGNORE --- Test
 
     //Vérfication si j'ai bien une réponse valable
     if (response && response.data) {
-      registeredScores.value = response.data;
-      console.log('MES DONNE DE QUIZ INFO', registeredScores.value);
+      registeredScores.value = response.data.scores;
+      console.log('getQuizInfo()', registeredScores.value);
     }
   } catch (error) {
     console.error('Error fetching quiz info:', error);
@@ -27,7 +26,7 @@ onMounted(async () => {
 
 <template>
   <h1>Home page</h1>
-  <div v-for="scoreEntry in registeredScores" v-bind:key="scoreEntry.date">
+  <div v-for="scoreEntry in registeredScores" v-bind:key="scoreEntry.playerName">
     {{ scoreEntry.playerName }} - {{ scoreEntry.score }}
   </div>
   <router-link to="/new-quiz">Démarrer le quiz !</router-link>

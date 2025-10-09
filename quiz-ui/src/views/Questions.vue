@@ -5,7 +5,7 @@ import quizApiService from '@/services/QuizApiService';
 const registeredScores = ref([]);
 
 onMounted(async () => {
-  console.log('Home page mounted');
+  console.log('Questions page mounted');
 });
 </script>
 

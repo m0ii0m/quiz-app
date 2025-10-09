@@ -9,7 +9,7 @@ const registeredScores = ref([]);
 const username = ref('');
 
 onMounted(async () => {
-  console.log('New quiz Page mounted');
+  console.log('New Quiz Page mounted');
   username.value = participationStorageService.getPlayerName();
 });
 
