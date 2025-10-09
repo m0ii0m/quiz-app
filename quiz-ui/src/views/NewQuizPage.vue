@@ -11,15 +11,16 @@ const username = ref('');
 onMounted(async () => {
   console.log('New Quiz Page mounted');
   username.value = participationStorageService.getPlayerName();
+  console.log('getPlayerName()', username.value);
 });
 
 function launchNewQuiz() {
-  console.log('Launch new quiz with', username.value);
   const name = username.value.trim();
   if (!name) {
     alert('Veuillez entrer votre nom !');
     return;
   }
+  console.log('Launch new quiz with', username.value);
   // on stocke le nom + on réinitialise un éventuel score précédent
   participationStorageService.savePlayerName(name);
   participationStorageService.saveParticipationScore(null);

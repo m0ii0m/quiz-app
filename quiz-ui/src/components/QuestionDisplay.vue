@@ -1,0 +1,23 @@
+<script setup>
+const props = defineProps({
+  currentQuestion: Object,
+});
+
+const emit = defineEmits(['answer-selected']);
+
+console.log('Received currentQuestion:', props.currentQuestion);
+</script>
+
+<template>
+  <div v-if="currentQuestion">
+    <h1>{{ currentQuestion.text }}</h1>
+    <img v-if="currentQuestion.image" :src="currentQuestion.image" style="width: 300px; height: 200px; object-fit: cover;" /><br></br>
+    <a @click="emit('answer-selected', 1)">{{ currentQuestion.possibleAnswers[0].text }}</a><br></br>
+    <a @click="emit('answer-selected', 2)">{{ currentQuestion.possibleAnswers[1].text }}</a><br></br>
+    <a v-if="currentQuestion.possibleAnswers[2]" @click="emit('answer-selected', 3)">{{ currentQuestion.possibleAnswers[2].text }}</a><br></br>
+    <a v-if="currentQuestion.possibleAnswers[3]" @click="emit('answer-selected', 4)">{{ currentQuestion.possibleAnswers[3].text }}</a>
+  </div>
+  <div v-else>
+    <p>Loading question...</p>
+  </div>
+</template>
