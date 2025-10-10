@@ -36,4 +36,28 @@ export default {
   getQuestionByPosition(position) {
     return this.call('get', `/questions?position=${position}`);
   },
+  postLogin(data) {
+    return this.call('post', '/login', data);
+  },
+  postQuestions(data) {
+    return this.call('post', '/questions', data);
+  },
+  postRebuildDB(data) {
+    return this.call('post', '/rebuild-db', data);
+  },
+  postParticipation(data) {
+    return this.call('post', '/participations', data);
+  },
+  deleteQuestionById(id) {
+    return this.call('delete', `/questions/${id}`);
+  },
+  deleteAllQuestions() {
+    return this.call('delete', '/questions/all');
+  },
+  deleteAllParticipations() {
+    return this.call('delete', '/participations/all');
+  },
+  updateQuestionById(id, data) {
+    return this.call('put', `/questions/${id}`, data);
+  },
 };

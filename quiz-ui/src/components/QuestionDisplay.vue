@@ -10,7 +10,8 @@ console.log('Received currentQuestion:', props.currentQuestion);
 
 <template>
   <div v-if="currentQuestion">
-    <h1>{{ currentQuestion.text }}</h1>
+    <h1>{{ currentQuestion.title }}</h1>
+    <p>{{ currentQuestion.text }}</p>
     <img v-if="currentQuestion.image" :src="currentQuestion.image" style="width: 300px; height: 200px; object-fit: cover;" /><br></br>
     <a @click="emit('answer-selected', 1)">{{ currentQuestion.possibleAnswers[0].text }}</a><br></br>
     <a @click="emit('answer-selected', 2)">{{ currentQuestion.possibleAnswers[1].text }}</a><br></br>

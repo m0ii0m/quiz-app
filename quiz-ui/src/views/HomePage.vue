@@ -26,8 +26,10 @@ onMounted(async () => {
 
 <template>
   <h1>Home page</h1>
-  <div v-for="scoreEntry in registeredScores" v-bind:key="scoreEntry.playerName">
-    {{ scoreEntry.playerName }} - {{ scoreEntry.score }}
-  </div>
+  <ul>
+    <li v-for="scoreEntry in registeredScores" v-bind:key="scoreEntry.playerName">
+      {{ scoreEntry.playerName }} - {{ scoreEntry.score }}
+    </li>
+  </ul>
   <router-link to="/new-quiz">Démarrer le quiz !</router-link>
 </template>

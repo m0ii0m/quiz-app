@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import HomePage from '../views/HomePage.vue';
 import NewQuizPage from '../views/NewQuizPage.vue';
 import QuestionsManager from '../views/QuestionsManager.vue';
+import EndQuizPage from '@/views/EndQuizPage.vue';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -20,6 +21,11 @@ const router = createRouter({
       path: '/questions',
       name: 'Questions',
       component: QuestionsManager,
+    },
+    {
+      path: '/end-quiz',
+      name: 'EndQuiz',
+      component: EndQuizPage,
     },
     {
       path: '/about',

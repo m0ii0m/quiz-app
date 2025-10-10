@@ -2,12 +2,15 @@
 import { ref, onMounted } from 'vue';
 import QuestionDisplay from '../components/QuestionDisplay.vue';
 import quizApiService from '@/services/QuizApiService';
+import participationStorageService from '@/services/ParticipationStorageService';
 import { useRouter } from 'vue-router';
 
 const currentQuestion = ref(null);
 const currentQuestionPosition = ref(1);
 const totalNumberOfQuestion = ref();
 const registeredScores = ref([]);
+const answers = ref([]);
+const currentScore = ref(0);
 const router = useRouter();
 
 const loadQuizInfo = async () => {
@@ -32,6 +35,7 @@ const loadQuestionByPosition = async (position) => {
     if (response && response.status === 200) {
       currentQuestion.value = response.data;
       console.log('Loaded question:', currentQuestion.value);
+      currentQuestionPosition.value = position;
     } else {
       console.error('Failed to load question');
     }
@@ -42,17 +46,32 @@ const loadQuestionByPosition = async (position) => {
 
 const answerClickedHandler = async (answer) => {
   console.log(`Answer selected: ${answer}`);
+  answers.value.push(answer);
+  if (currentQuestion.value.possibleAnswers[answer - 1].isCorrect) {
+    currentScore.value++;
+    console.log('Correct answer! Current score:', currentScore.value);
+  } else {
+    console.log('Incorrect answer. Current score remains:', currentScore.value);
+  }
   if (currentQuestionPosition.value < totalNumberOfQuestion.value) {
-    currentQuestionPosition.value++;
-    await loadQuestionByPosition(currentQuestionPosition.value);
+    await loadQuestionByPosition(currentQuestionPosition.value + 1);
   } else {
     endQuiz();
   }
 };
 
 const endQuiz = () => {
+  participationStorageService.saveParticipationScore(currentScore.value);
+  const participationsData = {
+    playerName: participationStorageService.getPlayerName(),
+    answers: answers.value,
+  };
+  console.log('Participation data to send:', participationsData);
+  quizApiService.postParticipation(participationsData).then((response) => {
+    console.log(response);
+  });
   console.log('Quiz ended');
-  router.push('/');
+  router.push('/end-quiz');
 };
 
 onMounted(() => {

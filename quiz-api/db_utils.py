@@ -187,14 +187,24 @@ def update_question_and_answers(db_connection, question_id, question, answers):
 def insert_participation(db_connection, participation):
     try:
         cursor = db_connection.cursor()
-        cursor.execute(
-            "INSERT INTO Participation (player_name, score) VALUES (?, ?)",
-            (participation.player_name, participation.score)
-        )
-        db_connection.commit()
-        return cursor.lastrowid
+        cursor.execute("SELECT player_name FROM Participation WHERE player_name = ?", (participation.player_name,))
+        existing = cursor.fetchone()
+        if existing:
+            cursor.execute(
+                "UPDATE Participation SET score = ? WHERE player_name = ?",
+                (participation.score, existing[0])
+            )
+            db_connection.commit()
+            return existing[0]
+        else:
+            cursor.execute(
+                "INSERT INTO Participation (player_name, score) VALUES (?, ?)",
+                (participation.player_name, participation.score)
+            )
+            db_connection.commit()
+            return cursor.lastrowid
     except sqlite3.Error as e:
-        print(f"Error inserting participation: {e}")
+        print(f"Error inserting/updating participation: {e}")
         db_connection.rollback()
         return None
 
