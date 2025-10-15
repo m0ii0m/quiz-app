@@ -3,10 +3,13 @@ import { ref, onMounted } from 'vue';
 import participationStorageService from '@/services/ParticipationStorageService';
 import quizApiService from '@/services/QuizApiService';
 import { useRouter } from 'vue-router';
+import ScoreBoard from '@/components/ScoreBoard.vue';
 
 const router = useRouter();
 const score = ref(null);
 const registeredScores = ref([]);
+const currentPlayerRank = ref(null);
+const currentPlayerName = ref(participationStorageService.getPlayerName());
 
 onMounted(async () => {
   score.value = participationStorageService.getParticipationScore();
@@ -17,6 +20,15 @@ onMounted(async () => {
     //Vérfication si j'ai bien une réponse valable
     if (response && response.data) {
       registeredScores.value = response.data.scores;
+
+      const playerIndex = registeredScores.value.findIndex(
+        (scoreEntry) => scoreEntry.playerName === currentPlayerName.value
+      );
+
+      if (playerIndex !== -1) {
+        currentPlayerRank.value = playerIndex + 1;
+      }
+
       console.log('getQuizInfo()', registeredScores.value);
     }
   } catch (error) {
@@ -35,25 +47,11 @@ function goToHomePage() {
 
     <div class="score-section">
       <h2>Votre score : {{ score }}</h2>
+      <h3 v-if="currentPlayerRank > 1">Votre classement : {{ currentPlayerRank }}ème</h3>
+      <h3 v-else-if="currentPlayerRank === 1">Votre classement : {{ currentPlayerRank }}er</h3>
     </div>
 
-    <div class="participations-section">
-      <h3>Historique des participations :</h3>
-      <ul>
-        <li
-          v-for="scoreEntry in registeredScores"
-          v-bind:key="scoreEntry.playerName"
-          :style="{
-            color:
-              scoreEntry.playerName === participationStorageService.getPlayerName()
-                ? 'red'
-                : 'black',
-          }"
-        >
-          {{ scoreEntry.playerName }} - {{ scoreEntry.score }}
-        </li>
-      </ul>
-    </div>
+    <ScoreBoard :scores="registeredScores" :current-player-name="currentPlayerName" />
 
     <button class="btn btn-primary" @click="goToHomePage">Retour à la page d'accueil</button>
   </div>

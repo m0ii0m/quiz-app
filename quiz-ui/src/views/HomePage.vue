@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import quizApiService from '@/services/QuizApiService';
+import ScoreBoard from '@/components/ScoreBoard.vue';
 
 const registeredScores = ref([]);
 
@@ -26,10 +27,6 @@ onMounted(async () => {
 
 <template>
   <h1>Home page</h1>
-  <ul>
-    <li v-for="scoreEntry in registeredScores" v-bind:key="scoreEntry.playerName">
-      {{ scoreEntry.playerName }} - {{ scoreEntry.score }}
-    </li>
-  </ul>
+  <ScoreBoard :scores="registeredScores" />
   <router-link to="/new-quiz">Démarrer le quiz !</router-link>
 </template>
