@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import quizApiService from '@/services/QuizApiService';
 import ScoreBoard from '@/components/ScoreBoard.vue';
+import HeaderDisplay from '@/components/HeaderDisplay.vue';
 
 const registeredScores = ref([]);
 
@@ -26,6 +27,7 @@ onMounted(async () => {
 ;
 
 <template>
+  <HeaderDisplay />
   <h1>Home page</h1>
   <ScoreBoard :scores="registeredScores" />
   <router-link to="/new-quiz">Démarrer le quiz !</router-link>

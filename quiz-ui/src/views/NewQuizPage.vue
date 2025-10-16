@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue';
 import quizApiService from '@/services/QuizApiService';
 import participationStorageService from '@/services/ParticipationStorageService';
 import { useRouter } from 'vue-router';
+import HeaderDisplay from '@/components/HeaderDisplay.vue';
 
 const router = useRouter();
 const registeredScores = ref([]);
@@ -33,6 +34,7 @@ function launchNewQuiz() {
 ;
 
 <template>
+  <HeaderDisplay />
   <h1>New Quiz</h1>
 
   <div class="container mt-4" style="max-width: 400px">

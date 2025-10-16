@@ -4,6 +4,7 @@ import QuestionDisplay from '../components/QuestionDisplay.vue';
 import quizApiService from '@/services/QuizApiService';
 import participationStorageService from '@/services/ParticipationStorageService';
 import { useRouter } from 'vue-router';
+import HeaderDisplay from '@/components/HeaderDisplay.vue';
 
 const currentQuestion = ref(null);
 const currentQuestionPosition = ref(1);
@@ -82,6 +83,7 @@ onMounted(() => {
 </script>
 
 <template>
+  <HeaderDisplay />
   <h1>Question {{ currentQuestionPosition }} / {{ totalNumberOfQuestion }}</h1>
   <QuestionDisplay :currentQuestion="currentQuestion" @answer-selected="answerClickedHandler" />
 </template>
