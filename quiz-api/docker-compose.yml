@@ -1,0 +1,33 @@
+version: '3.9'
+services:
+  quiz-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: quiz-local-api
+    container_name: quiz-local-api
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    profiles:
+      - local
+
+  quiz-api-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: quiz-prod-api
+    container_name: quiz-prod-api
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    profiles:
+      - prod
+
+# To run the local development environment:
+# docker-compose --profile local up --build
+
+# To build the production environment image:
+# docker-compose --profile prod build

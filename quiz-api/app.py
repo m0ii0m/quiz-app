@@ -9,9 +9,11 @@ import os
 import shutil
 
 
-if not os.path.exists('.env'):
-    print("Error: .env file not found. Please create one.")
-    exit(1)
+# Cette vérification n'est pas nécessaire et pose problème dans Docker.
+# La fonction load_dotenv() gère l'absence du fichier .env sans erreur.
+# if not os.path.exists('.env'):
+#     print("Error: .env file not found. Please create one.")
+#     exit(1)
 load_dotenv()
 
 
