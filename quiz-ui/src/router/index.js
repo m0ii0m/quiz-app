@@ -3,8 +3,9 @@ import HomePage from '../views/HomePage.vue';
 import NewQuizPage from '../views/NewQuizPage.vue';
 import QuestionsManager from '../views/QuestionsManager.vue';
 import EndQuizPage from '@/views/EndQuizPage.vue';
-import AdminPage from '@/views/AdminPage.vue';
-
+import AdminPage from '@/views/admin/AdminPage.vue';
+import LoginPage from '@/views/admin/LoginPage.vue';
+import QuestionsList from '@/views/admin/QuetionsList.vue';
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -32,6 +33,16 @@ const router = createRouter({
       path: '/admin',
       name: 'Admin',
       component: AdminPage,
+    },
+    {
+      path: '/admin/login',
+      name: 'Login',
+      component: LoginPage,
+    },
+    {
+      path: '/admin/questions',
+      name: 'AdminQuestions',
+      component: QuestionsList,
     },
     {
       path: '/about',
