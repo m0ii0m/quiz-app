@@ -7,6 +7,7 @@ import DebugService from '@/services/DebugService';
 
 const router = useRouter();
 const password = ref('');
+const errorMsg = ref('');
 
 function handleLogin() {
   const input = password.value.trim();
@@ -21,7 +22,8 @@ function handleLogin() {
 
       router.push('/admin');
     } else {
-      alert('Mot de passe incorrect (◣_◢)');
+      const error = password.value.trim();
+      errorMsg.value = 'Mot de passe incorrect. Veuillez réessayer.';
     }
   });
 }
@@ -41,6 +43,9 @@ function handleLogin() {
         placeholder="Entrez le mot de passe (◣_◢)"
         @keyup.enter="handleLogin"
       />
+      <div v-if="errorMsg" class="form-text text-danger mt-1">
+        {{ errorMsg }}
+      </div>
     </div>
 
     <button class="btn btn-primary w-100" @click="handleLogin">Se connecter</button>
