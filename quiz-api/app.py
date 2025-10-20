@@ -8,13 +8,12 @@ import db_utils
 import os
 import shutil
 
-
-# Cette vérification n'est pas nécessaire et pose problème dans Docker.
-# La fonction load_dotenv() gère l'absence du fichier .env sans erreur.
-# if not os.path.exists('.env'):
-#     print("Error: .env file not found. Please create one.")
-#     exit(1)
+# Load environment variables from .env file
 load_dotenv()
+
+# Define global variables with default values, overridden by .env if present
+DB_FILE = os.getenv('DB_FILE', 'quiz.db')
+PASSWORD = os.getenv('PASSWORD', 'iloveflask')
 
 
 app = Flask(__name__)
@@ -30,7 +29,7 @@ def hello_world():
 @app.route('/quiz-info', methods=['GET'])
 def GetQuizInfo():
     try:
-        db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+        db_connection = db_utils.create_connection(DB_FILE)
         if not db_connection:
             print("Error: Could not connect to the database.")
             return "Server configuration error", 500
@@ -57,7 +56,7 @@ def GetQuizInfo():
 
 def GetQuestion(identifier, by_position=False):
     try:
-        db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+        db_connection = db_utils.create_connection(DB_FILE)
         if not db_connection:
             print("Error: Could not connect to the database.")
             return "Server configuration error", 500
@@ -96,7 +95,7 @@ def GetQuestionById(id):
 def PostLogin():
     payload = request.get_json()
     hashed = get_hashed_password(payload.get("password"))
-    hashed_password = get_hashed_password(os.getenv("PASSWORD"))
+    hashed_password = get_hashed_password(PASSWORD)
     if not hashed_password:
         print("Error: PASSWORD not set in .env file.")
         return "Server configuration error", 500
@@ -119,7 +118,7 @@ def PostQuestions():
     answers = Answers.from_payload(question.id, payload)
 
     try:
-        db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+        db_connection = db_utils.create_connection(DB_FILE)
         if not db_connection:
             print("Error: Could not connect to the database.")
             return "Server configuration error", 500
@@ -158,19 +157,14 @@ def PostRebuildDB():
         return str(e), 401
 
     try:
-        db_file = os.getenv("DB_FILE")
-        if not db_file:
-            print("Error: DB_FILE not set in .env file.")
-            return "Server configuration error", 500
-
-        if os.path.exists(db_file):
-            os.remove(db_file)
+        if os.path.exists(DB_FILE):
+            os.remove(DB_FILE)
 
         if not os.path.exists("db_empty.db.save"):
             print("Error: db_empty.db.save file not found.")
             return "Server configuration error", 500
 
-        shutil.copy("db_empty.db.save", db_file)
+        shutil.copy("db_empty.db.save", DB_FILE)
 
         return "Ok", 200
 
@@ -185,7 +179,7 @@ def PostParticipation():
     print(f"Received participation: {payload}")
 
     try:
-        db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+        db_connection = db_utils.create_connection(DB_FILE)
         if not db_connection:
             print("Error: Could not connect to the database.")
             return "Server configuration error", 500
@@ -229,7 +223,7 @@ def DeleteQuestionById(id):
         return str(e), 401
 
     try:
-        db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+        db_connection = db_utils.create_connection(DB_FILE)
         if not db_connection:
             print("Error: Could not connect to the database.")
             return "Server configuration error", 500
@@ -257,7 +251,7 @@ def DeleteAllQuestions():
 		return str(e), 401
 
 	try:
-		db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+		db_connection = db_utils.create_connection(DB_FILE)
 		if not db_connection:
 			print("Error: Could not connect to the database.")
 			return "Server configuration error", 500
@@ -290,7 +284,7 @@ def DeleteAllParticipations():
 		return str(e), 401
 
 	try:
-		db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+		db_connection = db_utils.create_connection(DB_FILE)
 		if not db_connection:
 			print("Error: Could not connect to the database.")
 			return "Server configuration error", 500
@@ -322,7 +316,7 @@ def UpdateQuestionById(id):
     answers = Answers.from_payload(question.id, payload)
 
     try:
-        db_connection = db_utils.create_connection(os.getenv("DB_FILE"))
+        db_connection = db_utils.create_connection(DB_FILE)
         if not db_connection:
             print("Error: Could not connect to the database.")
             return "Server configuration error", 500
