@@ -13,6 +13,7 @@ const registeredScores = ref([]);
 const answers = ref([]);
 const currentScore = ref(0);
 const router = useRouter();
+const isAnswering = ref(false);
 
 const loadQuizInfo = async () => {
   try {
@@ -46,6 +47,13 @@ const loadQuestionByPosition = async (position) => {
 };
 
 const answerClickedHandler = async (answer) => {
+  if (isAnswering.value) {
+    console.log('Answer is being processed, please wait...');
+    return; // Ignore les clics si une réponse est déjà en cours de traitement
+  }
+
+  isAnswering.value = true; // Définir l'état de chargement à true
+
   console.log(`Answer selected: ${answer}`);
   answers.value.push(answer);
   if (currentQuestion.value.possibleAnswers[answer - 1].isCorrect) {
@@ -59,6 +67,8 @@ const answerClickedHandler = async (answer) => {
   } else {
     endQuiz();
   }
+
+  isAnswering.value = false; // Définir l'état de chargement à false après le traitement
 };
 
 const endQuiz = () => {
@@ -85,5 +95,9 @@ onMounted(() => {
 <template>
   <HeaderDisplay />
   <h1>Question {{ currentQuestionPosition }} / {{ totalNumberOfQuestion }}</h1>
-  <QuestionDisplay :currentQuestion="currentQuestion" @answer-selected="answerClickedHandler" />
+  <QuestionDisplay
+    :currentQuestion="currentQuestion"
+    :is-answering="isAnswering"
+    @answer-selected="answerClickedHandler"
+  />
 </template>
