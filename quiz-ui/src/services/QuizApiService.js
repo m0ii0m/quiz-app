@@ -40,8 +40,8 @@ export default {
   postLogin(data) {
     return this.call('post', '/login', data);
   },
-  postQuestions(data) {
-    return this.call('post', '/questions', data);
+  postQuestions(data, token) {
+    return this.call('post', '/questions', data, token);
   },
   postRebuildDB(data) {
     return this.call('post', '/rebuild-db', data);
@@ -49,8 +49,8 @@ export default {
   postParticipation(data) {
     return this.call('post', '/participations', data);
   },
-  deleteQuestionById(id) {
-    return this.call('delete', `/questions/${id}`);
+  deleteQuestionById(id, token) {
+    return this.call('delete', `/questions/${id}`, null, token);
   },
   deleteAllQuestions() {
     return this.call('delete', '/questions/all');
@@ -58,7 +58,7 @@ export default {
   deleteAllParticipations() {
     return this.call('delete', '/participations/all');
   },
-  updateQuestionById(id, data) {
-    return this.call('put', `/questions/${id}`, data);
+  updateQuestionById(id, data, token) {
+    return this.call('put', `/questions/${id}`, data, token);
   },
 };
