@@ -3,6 +3,7 @@ import HeaderDisplay from '@/components/HeaderDisplay.vue';
 import quizApiService from '@/services/QuizApiService';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+import DebugService from '@/services/DebugService';
 
 const router = useRouter();
 const password = ref('');
@@ -15,7 +16,7 @@ function handleLogin() {
   quizApiService.postLogin(loginData).then((response) => {
     if (response && response.status === 200) {
       const token = response.data.token;
-      console.log('Login successful, token:', token);
+      DebugService.log('Login successful, token:', token);
       localStorage.setItem('token', token);
 
       router.push('/admin');

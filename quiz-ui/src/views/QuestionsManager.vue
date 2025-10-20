@@ -5,6 +5,7 @@ import quizApiService from '@/services/QuizApiService';
 import participationStorageService from '@/services/ParticipationStorageService';
 import { useRouter } from 'vue-router';
 import HeaderDisplay from '@/components/HeaderDisplay.vue';
+import DebugService from '@/services/DebugService';
 
 const currentQuestion = ref(null);
 const currentQuestionPosition = ref(1);
@@ -21,13 +22,13 @@ const loadQuizInfo = async () => {
     if (response && response.status === 200) {
       registeredScores.value = response.data.scores;
       totalNumberOfQuestion.value = response.data.size;
-      console.log('Registered scores:', registeredScores.value);
-      console.log('Total number of questions:', totalNumberOfQuestion.value);
+      DebugService.log('Registered scores:', registeredScores.value);
+      DebugService.log('Total number of questions:', totalNumberOfQuestion.value);
     } else {
-      console.error('Failed to load quiz info');
+      DebugService.error('Failed to load quiz info');
     }
   } catch (error) {
-    console.error('Error loading quiz info:', error);
+    DebugService.error('Error loading quiz info:', error);
   }
 };
 
@@ -36,31 +37,31 @@ const loadQuestionByPosition = async (position) => {
     const response = await quizApiService.getQuestionByPosition(position);
     if (response && response.status === 200) {
       currentQuestion.value = response.data;
-      console.log('Loaded question:', currentQuestion.value);
+      DebugService.log('Loaded question:', currentQuestion.value);
       currentQuestionPosition.value = position;
     } else {
-      console.error('Failed to load question');
+      DebugService.error('Failed to load question');
     }
   } catch (error) {
-    console.error('Error loading question:', error);
+    DebugService.error('Error loading question:', error);
   }
 };
 
 const answerClickedHandler = async (answer) => {
   if (isAnswering.value) {
-    console.log('Answer is being processed, please wait...');
+    DebugService.log('Answer is being processed, please wait...');
     return; // Ignore les clics si une réponse est déjà en cours de traitement
   }
 
   isAnswering.value = true; // Définir l'état de chargement à true
 
-  console.log(`Answer selected: ${answer}`);
+  DebugService.log(`Answer selected: ${answer}`);
   answers.value.push(answer);
   if (currentQuestion.value.possibleAnswers[answer - 1].isCorrect) {
     currentScore.value++;
-    console.log('Correct answer! Current score:', currentScore.value);
+    DebugService.log('Correct answer! Current score:', currentScore.value);
   } else {
-    console.log('Incorrect answer. Current score remains:', currentScore.value);
+    DebugService.log('Incorrect answer. Current score remains:', currentScore.value);
   }
   if (currentQuestionPosition.value < totalNumberOfQuestion.value) {
     await loadQuestionByPosition(currentQuestionPosition.value + 1);
@@ -77,16 +78,16 @@ const endQuiz = () => {
     playerName: participationStorageService.getPlayerName(),
     answers: answers.value,
   };
-  console.log('Participation data to send:', participationsData);
+  DebugService.log('Participation data to send:', participationsData);
   quizApiService.postParticipation(participationsData).then((response) => {
-    console.log(response);
+    DebugService.log(response);
   });
-  console.log('Quiz ended');
+  DebugService.log('Quiz ended');
   router.push('/end-quiz');
 };
 
 onMounted(() => {
-  console.log('Questions Manager mounted');
+  DebugService.log('Questions Manager mounted');
   loadQuizInfo();
   loadQuestionByPosition(currentQuestionPosition.value);
 });

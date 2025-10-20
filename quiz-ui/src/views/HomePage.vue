@@ -3,11 +3,12 @@ import { ref, onMounted } from 'vue';
 import quizApiService from '@/services/QuizApiService';
 import ScoreBoard from '@/components/ScoreBoard.vue';
 import HeaderDisplay from '@/components/HeaderDisplay.vue';
+import DebugService from '@/services/DebugService';
 
 const registeredScores = ref([]);
 
 onMounted(async () => {
-  console.log('Home page mounted');
+  DebugService.log('Home page mounted');
   try {
     //J'appelle le service
     const response = await quizApiService.getQuizInfo();
@@ -15,10 +16,10 @@ onMounted(async () => {
     //Vérfication si j'ai bien une réponse valable
     if (response && response.data) {
       registeredScores.value = response.data.scores;
-      console.log('getQuizInfo()', registeredScores.value);
+      DebugService.log('getQuizInfo()', registeredScores.value);
     }
   } catch (error) {
-    console.error('Error fetching quiz info:', error);
+    DebugService.error('Error fetching quiz info:', error);
   }
 });
 </script>

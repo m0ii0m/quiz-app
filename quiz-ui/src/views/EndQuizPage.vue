@@ -4,6 +4,7 @@ import participationStorageService from '@/services/ParticipationStorageService'
 import quizApiService from '@/services/QuizApiService';
 import { useRouter } from 'vue-router';
 import ScoreBoard from '@/components/ScoreBoard.vue';
+import DebugService from '@/services/DebugService';
 
 const router = useRouter();
 const score = ref(null);
@@ -29,10 +30,10 @@ onMounted(async () => {
         currentPlayerRank.value = playerIndex + 1;
       }
 
-      console.log('getQuizInfo()', registeredScores.value);
+      DebugService.log('getQuizInfo()', registeredScores.value);
     }
   } catch (error) {
-    console.error('Error fetching quiz info:', error);
+    DebugService.error('Error fetching quiz info:', error);
   }
 });
 

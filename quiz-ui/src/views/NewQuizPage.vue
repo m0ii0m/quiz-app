@@ -4,15 +4,16 @@ import quizApiService from '@/services/QuizApiService';
 import participationStorageService from '@/services/ParticipationStorageService';
 import { useRouter } from 'vue-router';
 import HeaderDisplay from '@/components/HeaderDisplay.vue';
+import DebugService from '@/services/DebugService';
 
 const router = useRouter();
 const registeredScores = ref([]);
 const username = ref('');
 
 onMounted(async () => {
-  console.log('New Quiz Page mounted');
+  DebugService.log('New Quiz Page mounted');
   username.value = participationStorageService.getPlayerName();
-  console.log('getPlayerName()', username.value);
+  DebugService.log('getPlayerName()', username.value);
 });
 
 function launchNewQuiz() {
@@ -21,7 +22,7 @@ function launchNewQuiz() {
     alert('Veuillez entrer votre nom !');
     return;
   }
-  console.log('Launch new quiz with', username.value);
+  DebugService.log('Launch new quiz with', username.value);
   // on stocke le nom + on réinitialise un éventuel score précédent
   participationStorageService.savePlayerName(name);
   participationStorageService.saveParticipationScore(null);

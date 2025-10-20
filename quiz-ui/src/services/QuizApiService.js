@@ -1,4 +1,5 @@
 import axios from 'axios';
+import DebugService from './DebugService';
 
 const instance = axios.create({
   baseURL: `${import.meta.env.VITE_API_URL}`,
@@ -24,7 +25,7 @@ export default {
         return { status: response.status, data: response.data };
       })
       .catch((error) => {
-        console.error(error);
+        DebugService.error(error);
       });
   },
   getQuizInfo() {

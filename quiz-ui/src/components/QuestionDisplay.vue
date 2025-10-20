@@ -1,4 +1,6 @@
 <script setup>
+import DebugService from '@/services/DebugService';
+
 const props = defineProps({
   currentQuestion: Object,
   isAnswering: Boolean
@@ -6,7 +8,7 @@ const props = defineProps({
 
 const emit = defineEmits(['answer-selected']);
 
-console.log('Received currentQuestion:', props.currentQuestion);
+DebugService.log('Received currentQuestion:', props.currentQuestion);
 </script>
 
 <template>

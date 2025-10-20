@@ -55,4 +55,15 @@ const router = createRouter({
   ],
 });
 
+router.beforeEach((to, from, next) => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const isDebug = urlParams.get('debug') === '1';
+
+  if (isDebug && !to.query.debug) {
+    next({ ...to, query: { ...to.query, debug: '1' } });
+  } else {
+    next();
+  }
+});
+
 export default router;
