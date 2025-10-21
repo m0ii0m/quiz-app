@@ -4,9 +4,7 @@ from flask import Flask, request
 from flask_cors import CORS
 from jwt_utils import build_token
 from utils import *
-import db_utils
-import os
-import shutil
+import db_utils, os
 
 # Load environment variables from .env file
 load_dotenv()
@@ -29,6 +27,11 @@ def hello_world():
 @app.route('/quiz-info', methods=['GET'])
 def GetQuizInfo():
     try:
+        if not os.path.exists(DB_FILE):
+            print("Database file not found. Building from template.")
+            if not db_utils.rebuild_db_from_template(DB_FILE):
+                return "Server configuration error", 500
+
         db_connection = db_utils.create_connection(DB_FILE)
         if not db_connection:
             print("Error: Could not connect to the database.")
@@ -157,15 +160,8 @@ def PostRebuildDB():
         return str(e), 401
 
     try:
-        if os.path.exists(DB_FILE):
-            os.remove(DB_FILE)
-
-        if not os.path.exists("db_empty.db.save"):
-            print("Error: db_empty.db.save file not found.")
+        if not db_utils.rebuild_db_from_template(DB_FILE):
             return "Server configuration error", 500
-
-        shutil.copy("db_empty.db.save", DB_FILE)
-
         return "Ok", 200
 
     except Exception as e:

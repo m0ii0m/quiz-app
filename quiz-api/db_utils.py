@@ -1,5 +1,5 @@
-import sqlite3
-from models import Question, Answers
+import  os, shutil, sqlite3
+from models import Answers, Question
 
 
 def close_connection(db_connection):
@@ -130,6 +130,11 @@ def update_question_and_answers(db_connection, question_id, question, answers):
     try:
         cursor = db_connection.cursor()
 
+        total_questions = count_questions(db_connection)
+        if not (1 <= question.position <= total_questions):
+            print(f"Error: Invalid position {question.position}. Must be between 1 and {total_questions}.")
+            return False
+
         cursor.execute("SELECT position FROM Question WHERE id = ?", (question_id,))
         current_position = cursor.fetchone()
         if not current_position:
@@ -229,3 +234,17 @@ def get_all_correct_answers(db_connection):
     except sqlite3.Error as e:
         print(f"Error fetching all correct answers by position: {e}")
         return []
+
+
+def rebuild_db_from_template(db_file, template_path="db_empty.db.save"):
+    try:
+        if os.path.exists(db_file):
+            os.remove(db_file)
+        if not os.path.exists(template_path):
+            print(f"Error: template '{template_path}' not found.")
+            return False
+        shutil.copy(template_path, db_file)
+        return True
+    except Exception as e:
+        print(f"Error rebuilding DB from template: {e}")
+        return False
