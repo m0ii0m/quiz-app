@@ -1,16 +1,13 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-import quizApiService from '@/services/QuizApiService';
 import participationStorageService from '@/services/ParticipationStorageService';
 import { useRouter } from 'vue-router';
-import HeaderDisplay from '@/components/HeaderDisplay.vue';
 import DebugService from '@/services/DebugService';
 
 const router = useRouter();
-const registeredScores = ref([]);
 const username = ref('');
 
-onMounted(async () => {
+onMounted(() => {
   DebugService.log('New Quiz Page mounted');
   username.value = participationStorageService.getPlayerName();
   DebugService.log('getPlayerName()', username.value);
@@ -23,7 +20,6 @@ function launchNewQuiz() {
     return;
   }
   DebugService.log('Launch new quiz with', username.value);
-  // on stocke le nom + on réinitialise un éventuel score précédent
   participationStorageService.savePlayerName(name);
   participationStorageService.saveParticipationScore(null);
 
@@ -31,26 +27,55 @@ function launchNewQuiz() {
 }
 </script>
 
-<style></style>
-;
-
 <template>
-  <HeaderDisplay />
-  <h1>New Quiz</h1>
-
-  <div class="container mt-4" style="max-width: 400px">
-    <!-- Label pour le nom du joueur -->
-    <p class="form-label">Nom du joueur</p>
-
-    <!-- Champ texte -->
-    <input
-      type="text"
-      class="form-control mb-3"
-      v-model="username"
-      placeholder="Entrez votre nom"
-    />
-
-    <!-- Bouton pour démarrer le quiz -->
-    <button class="btn btn-primary w-100" @click="launchNewQuiz">Démarrer le quiz</button>
+  <div class="new-quiz-container">
+    <h1>Préparez-vous pour le Quiz</h1>
+    <div class="form-container">
+      <label for="username">Nom du joueur</label>
+      <input
+        id="username"
+        type="text"
+        v-model="username"
+        placeholder="Entrez votre nom de monstre"
+      />
+      <button @click="launchNewQuiz">Démarrer le quiz</button>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.new-quiz-container {
+  text-align: center;
+  padding: 50px;
+}
+
+h1 {
+  font-size: 2.5em;
+  margin-bottom: 30px;
+}
+
+.form-container {
+  max-width: 400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+label {
+  font-size: 1.2em;
+  color: var(--color-heading);
+}
+
+input {
+  padding: 15px;
+  font-size: 1em;
+  border-radius: 5px;
+}
+
+button {
+  padding: 15px 30px;
+  font-size: 1.5em;
+  border-radius: 5px;
+}
+</style>

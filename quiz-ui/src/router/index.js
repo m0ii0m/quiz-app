@@ -5,7 +5,7 @@ import QuestionsManager from '../views/QuestionsManager.vue';
 import EndQuizPage from '@/views/EndQuizPage.vue';
 import AdminPage from '@/views/admin/AdminPage.vue';
 import LoginPage from '@/views/admin/LoginPage.vue';
-import QuestionsList from '@/views/admin/QuetionsList.vue';
+import QuestionsList from '@/views/admin/QuestionsList.vue';
 import QuestionEdition from '@/views/admin/QuestionEdition.vue';
 import QuestionDetail from '@/views/admin/QuestionDetail.vue';
 

@@ -56,41 +56,115 @@ async function deleteQuestion() {
 
 <template>
   <AdminHeader />
-  <div class="container" style="max-width: 900px">
+  <div class="container question-detail-container">
     <h2 class="my-4">Détail de la question</h2>
 
-    <div v-if="loading">Chargement…</div>
-    <p v-if="errorMsg" class="text-danger">{{ errorMsg }}</p>
+    <div v-if="loading" class="loading">Chargement…</div>
+    <p v-if="errorMsg" class="error-msg">{{ errorMsg }}</p>
 
     <div v-if="!loading && question">
-      <div class="d-flex justify-content-end mb-3">
-        <button class="btn btn-primary me-2" @click="editQuestion">Éditer</button>
-        <button class="btn btn-danger" @click="deleteQuestion">Supprimer</button>
+      <div class="actions">
+        <button class="edit-btn" @click="editQuestion">Éditer</button>
+        <button class="delete-btn" @click="deleteQuestion">Supprimer</button>
       </div>
 
       <h4 class="mb-1">#{{ question.position }} — {{ question.title }}</h4>
       <p class="text-muted">{{ question.text }}</p>
 
       <div v-if="question.image" class="mb-3">
-        <img
-          :src="question.image"
-          class="img-fluid rounded"
-          style="max-height: 240px"
-          alt="image"
-        />
+        <img :src="question.image" class="img-fluid rounded" alt="image" />
       </div>
 
       <h5 class="mt-3">Réponses</h5>
       <ul class="list-group">
-        <li
-          v-for="(a, i) in question.possibleAnswers"
-          :key="i"
-          class="list-group-item d-flex align-items-center justify-content-between"
-        >
+        <li v-for="(a, i) in question.possibleAnswers" :key="i" class="list-group-item">
           <span>{{ a.text }}</span>
-          <span v-if="a.isCorrect" class="badge bg-success">Correcte</span>
+          <span v-if="a.isCorrect" class="badge correct-badge">Correcte</span>
         </li>
       </ul>
     </div>
   </div>
 </template>
+
+<style scoped>
+.question-detail-container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+  color: #ecf0f1;
+}
+
+h2,
+h4,
+h5 {
+  font-family: 'Creepster', cursive;
+  color: #9b59b6;
+}
+
+.loading,
+.error-msg {
+  text-align: center;
+  padding: 20px;
+  font-size: 1.2em;
+}
+
+.error-msg {
+  color: #e74c3c;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+  gap: 10px;
+}
+
+button {
+  font-family: 'Creepster', cursive;
+  border: none;
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 1.1em;
+}
+
+.edit-btn {
+  background-color: #8e44ad;
+  color: white;
+}
+
+.edit-btn:hover {
+  background-color: #9b59b6;
+}
+
+.delete-btn {
+  background-color: #c0392b;
+  color: white;
+}
+
+.delete-btn:hover {
+  background-color: #e74c3c;
+}
+
+.img-fluid {
+  max-height: 240px;
+  border: 2px solid #9b59b6;
+  border-radius: 5px;
+}
+
+.list-group-item {
+  background-color: #333;
+  border-color: #9b59b6;
+  color: #ecf0f1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.correct-badge {
+  background-color: #27ae60;
+  color: white;
+  font-family: sans-serif;
+  font-size: 0.9em;
+}
+</style>

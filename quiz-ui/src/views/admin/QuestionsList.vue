@@ -68,33 +68,111 @@ function goCreate() {
 
 <template>
   <AdminHeader />
-  <div class="container" style="max-width: 900px">
-    <div class="d-flex justify-content-between align-items-center my-4">
-      <h1 class="m-0">
-        Questions <small v-if="totalQuestions" class="text-muted">({{ totalQuestions }})</small>
+  <div class="container questions-list-container">
+    <div class="header">
+      <h1>
+        Questions <small v-if="totalQuestions">({{ totalQuestions }})</small>
       </h1>
-      <!-- Bouton “Créer une question” -->
-      <button class="btn btn-success" @click="goCreate">Créer une question</button>
+      <button @click="goCreate">Créer une question</button>
     </div>
 
-    <div v-if="loading">Chargement…</div>
-    <p v-if="errorMsg" class="text-danger">{{ errorMsg }}</p>
+    <div v-if="loading" class="loading">Chargement…</div>
+    <p v-if="errorMsg" class="error-msg">{{ errorMsg }}</p>
 
-    <!-- Liste cliquable des questions -->
-    <ul v-if="!loading && !errorMsg" class="list-group">
-      <li
-        v-for="q in questions"
-        :key="q.id"
-        class="list-group-item d-flex justify-content-between align-items-center"
-      >
+    <ul v-if="!loading && !errorMsg" class="questions-list">
+      <li v-for="q in questions" :key="q.id" class="question-item">
         <div>
           <strong>#{{ q.position }}</strong> — {{ q.title }}
         </div>
-        <!-- Chaque item cliquable pointe vers la page de détail -->
-        <RouterLink class="btn btn-sm btn-outline-primary" :to="`/admin/questions/${q.id}/view`">
-          Voir
-        </RouterLink>
+        <RouterLink class="view-link" :to="`/admin/questions/${q.id}/view`"> Voir </RouterLink>
       </li>
     </ul>
   </div>
 </template>
+
+<style scoped>
+.questions-list-container {
+  padding: 20px;
+  max-width: 900px;
+  margin: auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-family: 'Creepster', cursive;
+  color: #9b59b6;
+  margin: 0;
+}
+
+small {
+  color: #ccc;
+}
+
+button {
+  background-color: #9b59b6;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  font-family: 'Creepster', cursive;
+  font-size: 1.2em;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+button:hover {
+  background-color: #8e44ad;
+}
+
+.loading,
+.error-msg {
+  text-align: center;
+  padding: 20px;
+  font-size: 1.2em;
+}
+
+.error-msg {
+  color: #e74c3c;
+}
+
+.questions-list {
+  list-style: none;
+  padding: 0;
+}
+
+.question-item {
+  background-color: #333;
+  border: 1px solid #9b59b6;
+  padding: 15px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 5px;
+}
+
+.question-item div {
+  color: #ecf0f1;
+}
+
+.view-link {
+  color: #9b59b6;
+  text-decoration: none;
+  border: 1px solid #9b59b6;
+  padding: 5px 10px;
+  border-radius: 5px;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.view-link:hover {
+  background-color: #9b59b6;
+  color: white;
+}
+</style>

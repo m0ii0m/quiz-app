@@ -138,74 +138,164 @@ onMounted(async () => {
 
 <template>
   <AdminHeader />
-  <div class="container" style="max-width: 720px">
+  <div class="container edition-container">
     <h2 class="my-4">{{ isCreate ? 'Créer une question' : 'Éditer la question' }}</h2>
 
-    <div v-if="loading">Chargement…</div>
+    <div v-if="loading" class="loading">Chargement…</div>
     <div v-else>
-      <div class="mb-3">
-        <label class="form-label">Position</label>
-        <input type="number" class="form-control" v-model="form.position" min="1" />
+      <div class="form-group">
+        <label>Position</label>
+        <input type="number" v-model="form.position" min="1" />
       </div>
 
-      <div class="mb-3">
-        <label class="form-label">Titre</label>
-        <input
-          type="text"
-          class="form-control"
-          v-model="form.title"
-          placeholder="Titre de la question"
-        />
+      <div class="form-group">
+        <label>Titre</label>
+        <input type="text" v-model="form.title" placeholder="Titre de la question" />
       </div>
 
-      <div class="mb-3">
-        <label class="form-label">Intitulé</label>
-        <textarea
-          class="form-control"
-          rows="3"
-          v-model="form.text"
-          placeholder="Énoncé de la question"
-        ></textarea>
+      <div class="form-group">
+        <label>Intitulé</label>
+        <textarea rows="3" v-model="form.text" placeholder="Énoncé de la question"></textarea>
       </div>
 
-      <div class="mb-3">
-        <label class="form-label">Image (optionnel)</label>
+      <div class="form-group">
+        <label>Image (optionnel)</label>
         <ImageUpload @file-change="imageFileChangedHandler" :fileDataUrl="form.image" />
         <div v-if="form.image" class="mt-2">
-          <img :src="form.image" class="img-fluid rounded" style="max-height: 200px" alt="aperçu" />
+          <img :src="form.image" class="img-preview" alt="aperçu" />
         </div>
       </div>
 
-      <div class="mb-2">
-        <label class="form-label">Réponses (4 exactement)</label>
+      <div class="form-group">
+        <label>Réponses (4 exactement)</label>
       </div>
 
-      <div v-for="(a, i) in form.answers" :key="i" class="border rounded p-2 mb-2">
-        <div class="d-flex align-items-center">
+      <div v-for="(a, i) in form.answers" :key="i" class="answer-group">
+        <div class="answer-inputs">
           <input
-            class="form-check-input me-2"
             type="checkbox"
             :checked="a.isCorrect"
             @change="toggleCorrect(i)"
             :id="`ans-${i}`"
           />
-          <label class="form-label me-2 m-0" :for="`ans-${i}`">Correcte</label>
-
-          <input
-            type="text"
-            class="form-control"
-            v-model="a.text"
-            :placeholder="`Réponse #${i + 1}`"
-          />
+          <label :for="`ans-${i}`">Correcte</label>
+          <input type="text" v-model="a.text" :placeholder="`Réponse #${i + 1}`" />
         </div>
       </div>
 
-      <p v-if="errorMsg" class="text-danger">{{ errorMsg }}</p>
+      <p v-if="errorMsg" class="error-msg">{{ errorMsg }}</p>
 
-      <div class="d-flex justify-content-end mt-3">
-        <button class="btn btn-secondary me-2" @click="cancel">Annuler</button>
-        <button class="btn btn-success" @click="save">Sauvegarder</button>
+      <div class="actions">
+        <button class="cancel-btn" @click="cancel">Annuler</button>
+        <button class="save-btn" @click="save">Sauvegarder</button>
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.edition-container {
+  max-width: 720px;
+  margin: auto;
+  padding: 20px;
+  color: #ecf0f1;
+}
+
+h2 {
+  font-family: 'Creepster', cursive;
+  color: #9b59b6;
+  text-align: center;
+}
+
+.loading,
+.error-msg {
+  text-align: center;
+  padding: 20px;
+  font-size: 1.2em;
+}
+
+.error-msg {
+  color: #e74c3c;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+  color: #9b59b6;
+  font-weight: bold;
+}
+
+input[type='text'],
+input[type='number'],
+textarea {
+  width: 100%;
+  padding: 10px;
+  background-color: #333;
+  border: 1px solid #9b59b6;
+  color: #ecf0f1;
+  border-radius: 5px;
+}
+
+.img-preview {
+  max-height: 200px;
+  border: 2px solid #9b59b6;
+  border-radius: 5px;
+}
+
+.answer-group {
+  border: 1px solid #555;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+}
+
+.answer-inputs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.answer-inputs input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+  gap: 10px;
+}
+
+button {
+  font-family: 'Creepster', cursive;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 1.2em;
+  border-radius: 5px;
+}
+
+.cancel-btn {
+  background-color: #7f8c8d;
+  color: white;
+}
+
+.cancel-btn:hover {
+  background-color: #95a5a6;
+}
+
+.save-btn {
+  background-color: #27ae60;
+  color: white;
+}
+
+.save-btn:hover {
+  background-color: #2ecc71;
+}
+</style>

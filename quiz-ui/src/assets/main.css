@@ -5,19 +5,22 @@
   margin: 0 auto;
   padding: 2rem;
   font-weight: normal;
+  background: #1a1a1a; /* Fond sombre pour l'ambiance Halloween */
+  border: 2px solid #FF7F00; /* Bordure orange */
+  box-shadow: 0 0 20px #FF7F00; /* Lueur orange */
 }
 
 a,
 .green {
   text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
+  color: #FF7F00; /* Orange pour les liens */
   transition: 0.4s;
   padding: 3px;
 }
 
 @media (hover: hover) {
   a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
+    background-color: rgba(255, 127, 0, 0.2); /* Lueur orange au survol */
   }
 }
 
@@ -25,11 +28,41 @@ a,
   body {
     display: flex;
     place-items: center;
+    background: #000; /* Fond noir pour le corps */
   }
 
   #app {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr; /* Une seule colonne pour un meilleur contrôle */
     padding: 0 2rem;
+    gap: 2rem;
   }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Creepster', cursive;
+  color: #FF7F00; /* Titres en orange */
+}
+
+button {
+  background-color: #FF7F00;
+  color: #000;
+  border: none;
+  padding: 10px 20px;
+  font-family: 'Creepster', cursive;
+  font-size: 1.2em;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+button:hover {
+  background-color: #9B59B6; /* Violet au survol */
+  color: #fff;
+}
+
+input, textarea {
+  background-color: #333;
+  color: #fff;
+  border: 1px solid #FF7F00;
+  padding: 10px;
 }

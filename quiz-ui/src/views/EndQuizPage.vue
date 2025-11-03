@@ -54,8 +54,41 @@ function goToHomePage() {
 
     <ScoreBoard :scores="registeredScores" :current-player-name="currentPlayerName" />
 
-    <button class="btn btn-primary" @click="goToHomePage">Retour à la page d'accueil</button>
+    <button @click="goToHomePage">Retour à la page d'accueil</button>
   </div>
 </template>
 
-<style></style>
+<style scoped>
+.end-quiz-page {
+  text-align: center;
+  padding: 50px;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--color-heading);
+  font-family: 'Creepster', cursive;
+}
+
+h1 {
+  font-size: 3em;
+  margin-bottom: 20px;
+}
+
+h2 {
+  font-size: 2em;
+  color: var(--vt-c-purple);
+}
+
+.score-section {
+  margin-bottom: 30px;
+}
+
+button {
+  margin-top: 30px;
+  padding: 15px 30px;
+  font-size: 1.5em;
+  border-radius: 5px;
+}
+</style>

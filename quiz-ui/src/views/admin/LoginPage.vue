@@ -1,5 +1,4 @@
 <script setup>
-import HeaderDisplay from '@/components/HeaderDisplay.vue';
 import quizApiService from '@/services/QuizApiService';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -22,7 +21,6 @@ function handleLogin() {
 
       router.push('/admin');
     } else {
-      const error = password.value.trim();
       errorMsg.value = 'Mot de passe incorrect. Veuillez réessayer.';
     }
   });
@@ -30,31 +28,90 @@ function handleLogin() {
 </script>
 
 <template>
-  <HeaderDisplay />
-  <div class="container text-center" style="margin-top: 120px; max-width: 400px">
-    <h2 class="mb-4">Connexion Admin Privilège</h2>
+  <div class="login-container">
+    <h2>Connexion Admin Privilège</h2>
 
-    <!-- Champ mot de passe -->
-    <div class="mb-3">
+    <div class="login-form">
       <input
         type="password"
-        class="form-control"
         v-model="password"
         placeholder="Entrez le mot de passe (◣_◢)"
         @keyup.enter="handleLogin"
       />
-      <div v-if="errorMsg" class="form-text text-danger mt-1">
+      <div v-if="errorMsg" class="error-msg">
         {{ errorMsg }}
       </div>
+      <button @click="handleLogin">Se connecter</button>
+      <router-link to="/" class="home-link">Retour à l'accueil du quiz</router-link>
     </div>
-
-    <button class="btn btn-primary w-100" @click="handleLogin">Se connecter</button>
   </div>
 </template>
 
 <style scoped>
-/* Petite marge pour ne pas cacher le contenu sous le header */
-body {
-  padding-top: 70px;
+.login-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: var(--color-background);
+}
+
+h2 {
+  font-family: 'Creepster', cursive;
+  color: #9b59b6;
+  font-size: 2.5em;
+  margin-bottom: 30px;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+input[type='password'] {
+  padding: 15px;
+  font-size: 1.1em;
+  background-color: #333;
+  border: 1px solid #9b59b6;
+  color: #ecf0f1;
+  border-radius: 5px;
+  text-align: center;
+}
+
+button {
+  font-family: 'Creepster', cursive;
+  border: none;
+  padding: 15px;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 1.5em;
+  background-color: #8e44ad;
+  color: white;
+  border-radius: 5px;
+}
+
+button:hover {
+  background-color: #9b59b6;
+}
+
+.error-msg {
+  color: #e74c3c;
+  text-align: center;
+}
+
+.home-link {
+  color: #bdc3c7;
+  text-align: center;
+  text-decoration: none;
+  margin-top: 10px;
+  transition: color 0.3s;
+}
+
+.home-link:hover {
+  color: #ecf0f1;
 }
 </style>
