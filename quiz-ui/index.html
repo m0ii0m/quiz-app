@@ -14,6 +14,74 @@
   </head>
   <body>
     <div id="app"></div>
+    <!-- Citrouilles décoratives dans les marges -->
+    <div class="pumpkins left" aria-hidden="true">
+      <div class="pumpkin" data-depth="0.15"></div>
+      <div class="pumpkin" data-depth="0.35"></div>
+      <div class="pumpkin" data-depth="0.55"></div>
+    </div>
+
+    <div class="pumpkins right" aria-hidden="true">
+      <div class="pumpkin" data-depth="0.2"></div>
+      <div class="pumpkin" data-depth="0.4"></div>
+      <div class="pumpkin" data-depth="0.6"></div>
+    </div>
+
+    <!-- Script parallaxe (rafraîchi via rAF + plus de punch) -->
+    <script>
+      (function () {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (reduce.matches) return;
+
+        const pumpkins = Array.from(document.querySelectorAll('.pumpkin'));
+        if (!pumpkins.length) return;
+
+        const lerp = (a, b, t) => a + (b - a) * t;
+        let tx = 0,
+          ty = 0,
+          nx = 0,
+          ny = 0,
+          ticking = false;
+
+        window.addEventListener(
+          'mousemove',
+          (e) => {
+            const w = window.innerWidth || 1;
+            const h = window.innerHeight || 1;
+            nx = (e.clientX / w - 0.5) * 2;
+            ny = (e.clientY / h - 0.5) * 2;
+
+            if (!ticking) {
+              ticking = true;
+              requestAnimationFrame(update);
+            }
+          },
+          { passive: true }
+        );
+
+        function update() {
+          tx = lerp(tx, nx, 0.15);
+          ty = lerp(ty, ny, 0.15);
+
+          pumpkins.forEach((el) => {
+            const d = parseFloat(el.dataset.depth || '0.4');
+            const dx = (tx * d * 28).toFixed(2) + 'px';
+            const dy = (ty * d * 20).toFixed(2) + 'px';
+            const rot = (tx * d * 8).toFixed(2) + 'deg';
+            el.style.setProperty('--dx', dx);
+            el.style.setProperty('--dy', dy);
+            el.style.setProperty('--rot', rot);
+          });
+
+          if (Math.abs(tx - nx) > 0.001 || Math.abs(ty - ny) > 0.001) {
+            requestAnimationFrame(update);
+          } else {
+            ticking = false;
+          }
+        }
+      })();
+    </script>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

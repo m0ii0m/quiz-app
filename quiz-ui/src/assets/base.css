@@ -1,6 +1,6 @@
 /* color palette from <https://github.com/vuejs/theme> */
 :root {
-  --vt-c-white: #FDFEFE;
+  --vt-c-white: #fdfefe;
   --vt-c-white-soft: #e8e8e8;
   --vt-c-white-mute: #e0e0e0;
 
@@ -8,8 +8,8 @@
   --vt-c-black-soft: #242424;
   --vt-c-black-mute: #2f2f2f;
 
-  --vt-c-indigo: #FF7F00; /* Orange */
-  --vt-c-purple: #9B59B6; /* Purple */
+  --vt-c-indigo: #ff7f00; /* Orange */
+  --vt-c-purple: #9b59b6; /* Violet */
 
   --vt-c-divider-light-1: rgba(255, 127, 0, 0.29);
   --vt-c-divider-light-2: rgba(255, 127, 0, 0.12);
@@ -35,6 +35,13 @@
   --color-text: var(--vt-c-text-dark-2);
 
   --section-gap: 160px;
+
+  /* Ajouts Halloween / accessibilité */
+  --color-accent: var(--vt-c-indigo); /* orange principal */
+  --color-accent-weak: rgba(255, 127, 0, 0.2); /* halo léger */
+  --color-accent-strong: rgba(255, 127, 0, 0.6); /* halo fort */
+  --color-purple: var(--vt-c-purple); /* violet secondaire */
+  --focus-ring: 0 0 0 3px var(--color-accent-strong);
 }
 
 *,
@@ -53,7 +60,21 @@ body {
     color 0.5s,
     background-color 0.5s;
   line-height: 1.6;
-  font-family: 'Creepster', cursive, Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family:
+    'Creepster',
+    cursive,
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    'Fira Sans',
+    'Droid Sans',
+    'Helvetica Neue',
+    sans-serif;
   font-size: 16px;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

@@ -6,21 +6,47 @@
   padding: 2rem;
   font-weight: normal;
   background: #1a1a1a; /* Fond sombre pour l'ambiance Halloween */
-  border: 2px solid #FF7F00; /* Bordure orange */
-  box-shadow: 0 0 20px #FF7F00; /* Lueur orange */
+  border: 2px solid var(--color-accent); /* Bordure orange via variable */
+  box-shadow: 0 0 20px var(--color-accent); /* Lueur orange */
+  position: relative;
+  overflow: hidden; /* pour l’overlay de brouillard */
 }
 
+/* Liens */
 a,
 .green {
   text-decoration: none;
-  color: #FF7F00; /* Orange pour les liens */
-  transition: 0.4s;
+  color: var(--color-accent);
+  transition:
+    color 0.3s,
+    box-shadow 0.3s,
+    background-color 0.3s;
   padding: 3px;
 }
 
 @media (hover: hover) {
   a:hover {
-    background-color: rgba(255, 127, 0, 0.2); /* Lueur orange au survol */
+    background-color: var(--color-accent-weak); /* Lueur orange au survol */
+    box-shadow: 0 0 10px var(--color-accent-strong);
+  }
+}
+
+/* États focus accessibles */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-color: var(--color-accent);
+  border-radius: 6px;
+}
+
+/* Respecte la préférence "réduire les animations" */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -39,30 +65,227 @@ a,
   }
 }
 
-h1, h2, h3, h4, h5, h6 {
+/* Titres avec effet “bougie” */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: 'Creepster', cursive;
-  color: #FF7F00; /* Titres en orange */
+  color: var(--color-accent); /* Titres en orange */
+  text-shadow: 0 0 8px var(--color-accent);
+  letter-spacing: 0.5px;
+  animation: candle 4s infinite ease-in-out;
 }
 
+@keyframes candle {
+  0%,
+  100% {
+    text-shadow: 0 0 8px var(--color-accent);
+    opacity: 1;
+  }
+  50% {
+    text-shadow:
+      0 0 12px var(--color-accent),
+      0 0 24px var(--color-accent);
+    opacity: 0.95;
+  }
+  60% {
+    text-shadow: 0 0 6px var(--color-accent);
+    opacity: 0.9;
+  }
+}
+
+/* Boutons “citrouille” */
 button {
-  background-color: #FF7F00;
+  background: var(--color-accent);
   color: #000;
-  border: none;
+  border: 1px solid var(--color-accent);
   padding: 10px 20px;
   font-family: 'Creepster', cursive;
   font-size: 1.2em;
   cursor: pointer;
-  transition: background-color 0.3s;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease;
+  border-radius: 10px;
+  box-shadow: 0 0 12px var(--color-accent-strong);
 }
-
 button:hover {
-  background-color: #9B59B6; /* Violet au survol */
+  background-color: var(--color-purple); /* Violet au survol */
   color: #fff;
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: 0 0 18px rgba(155, 89, 182, 0.6);
+}
+button:active {
+  transform: translateY(0) scale(0.98);
 }
 
-input, textarea {
-  background-color: #333;
+/* Inputs “dark ritual” */
+input,
+textarea {
+  background-color: #222;
   color: #fff;
-  border: 1px solid #FF7F00;
+  border: 1px solid var(--color-accent);
   padding: 10px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+}
+input::placeholder,
+textarea::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* Overlay de “brouillard” animé dans le conteneur */
+#app::before {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 20% 10%, rgba(255, 127, 0, 0.06), transparent 60%),
+    radial-gradient(50% 50% at 80% 30%, rgba(155, 89, 182, 0.05), transparent 60%),
+    radial-gradient(70% 60% at 40% 80%, rgba(255, 127, 0, 0.04), transparent 70%);
+  filter: blur(18px);
+  animation: mist 24s ease-in-out infinite;
+}
+
+@keyframes mist {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(-2%, 1%, 0) scale(1.03);
+    opacity: 0.7;
+  }
+}
+
+/* Séparateur “toile d’araignée” optionnel */
+.hr-web {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  position: relative;
+  margin: 2rem 0;
+}
+.hr-web::before,
+.hr-web::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--color-accent);
+  transform: rotate(45deg);
+}
+.hr-web::before {
+  left: 0;
+}
+.hr-web::after {
+  right: 0;
+}
+
+/* Sélection & scrollbars assortis */
+::selection {
+  background: var(--color-accent);
+  color: #000;
+}
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #111;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-purple);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+/* --- Citrouilles dans les marges gauche/droite (version visible partout) --- */
+.pumpkins {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  /* largeur = marge restante à gauche/droite, min 64px pour qu'on les voie, pas de cap max */
+  width: clamp(64px, calc((100vw - 1280px) / 2), 9999px);
+  pointer-events: none; /* ne bloque jamais les clics */
+  display: grid;
+  align-content: space-around;
+  justify-items: center;
+  padding: 4vh 0;
+  z-index: 9999; /* au-dessus de tout */
+  opacity: 1;
+}
+.pumpkins.left {
+  left: 0;
+}
+.pumpkins.right {
+  right: 0;
+}
+
+/* Sur petits écrans, on garde une mini marge et on diminue l'opacité */
+@media (max-width: 1024px) {
+  .pumpkins {
+    width: 64px;
+    opacity: 0.6;
+  }
+}
+
+/* Icône citrouille (SVG orange vif en data URI) + halo */
+.pumpkin {
+  position: relative;
+  width: clamp(64px, 9vw, 140px);
+  aspect-ratio: 1 / 1;
+  background-image: url("data:image/svg+xml;charset=UTF-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' x2='1'><stop stop-color='%23ff7f00'/><stop offset='1' stop-color='%23ff9d3a'/></linearGradient></defs><ellipse cx='32' cy='36' rx='22' ry='18' fill='url(%23g)' stroke='%23e56b00' stroke-width='2'/><ellipse cx='22' cy='36' rx='10' ry='16' fill='%23ff8a11' opacity='.35'/><ellipse cx='42' cy='36' rx='10' ry='16' fill='%23ff8a11' opacity='.35'/><path d='M32 12c-3 0-6 3-6 6 4-1 8-1 12 0 0-3-3-6-6-6z' fill='%2366a04f' stroke='%234e7d3b' stroke-width='2'/><path d='M22 30l6 4-6 4zM42 30l-6 4 6 4z' fill='%23000'/><path d='M24 44c6 2 10 2 16 0-2 2-14 2-16 0z' fill='%23000'/></svg>");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 0 12px var(--color-accent));
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) rotate(var(--rot, 0deg));
+  transition:
+    transform 0.05s linear,
+    filter 0.2s ease,
+    opacity 0.2s ease;
+  will-change: transform;
+  opacity: 1;
+}
+
+/* Halo lumineux bien visible même sur fond noir */
+.pumpkin::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 127, 0, 0.35), rgba(255, 127, 0, 0) 60%);
+  filter: blur(8px);
+  z-index: -1;
+}
+
+/* Petit highlight au survol du bord de l'écran (optionnel) */
+.pumpkins.left:hover .pumpkin,
+.pumpkins.right:hover .pumpkin {
+  filter: drop-shadow(0 0 16px var(--color-accent));
+}
+
+/* Accessibilité : immobilise si l’utilisateur préfère réduire les animations */
+@media (prefers-reduced-motion: reduce) {
+  .pumpkin {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+.pumpkins.right {
+  right: 125px;
+}
+
+.pumpkins.left {
+  left: 65px;
 }
