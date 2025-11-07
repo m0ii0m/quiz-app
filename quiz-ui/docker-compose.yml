@@ -19,7 +19,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.prod
-    image: quiz-prod-ui
+    image: m0ii0m69/quiz-prod-ui
     container_name: quiz-prod-ui
     ports:
       - "3000:80"

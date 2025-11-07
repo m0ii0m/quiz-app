@@ -17,7 +17,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: quiz-prod-api
+    image: m0ii0m69/quiz-prod-api
     container_name: quiz-prod-api
     ports:
       - "5000:5000"
