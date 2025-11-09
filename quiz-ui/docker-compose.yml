@@ -19,7 +19,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.prod
-    image: m0ii0m69/quiz-prod-ui
+    image: m0ii0m69/quiz-prod-ui:latest
     container_name: quiz-prod-ui
     ports:
       - "3000:80"
@@ -34,3 +34,7 @@ services:
 
 # To build the production environment image:
 # docker-compose --profile prod build
+
+# To push the production image to Docker Hub:
+# docker login
+# docker-compose --profile prod push

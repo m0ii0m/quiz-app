@@ -17,7 +17,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: m0ii0m69/quiz-prod-api
+    image: m0ii0m69/quiz-prod-api:latest
     container_name: quiz-prod-api
     ports:
       - "5000:5000"
@@ -31,3 +31,7 @@ services:
 
 # To build the production environment image:
 # docker-compose --profile prod build
+
+# To push the production image to Docker Hub:
+# docker login
+# docker-compose --profile prod push

@@ -94,11 +94,30 @@ onMounted(() => {
 </script>
 
 <template>
-  <HeaderDisplay />
-  <h1>Question {{ currentQuestionPosition }} / {{ totalNumberOfQuestion }}</h1>
-  <QuestionDisplay
-    :currentQuestion="currentQuestion"
-    :is-answering="isAnswering"
-    @answer-selected="answerClickedHandler"
-  />
+  <div class="question-manager-container">
+    <h1>Question {{ currentQuestionPosition }} / {{ totalNumberOfQuestion }}</h1>
+    <QuestionDisplay
+      :currentQuestion="currentQuestion"
+      :is-answering="isAnswering"
+      @answer-selected="answerClickedHandler"
+    />
+  </div>
 </template>
+
+<style scoped>
+.question-manager-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+}
+
+h1 {
+  font-family: 'Creepster', cursive;
+  color: var(--color-heading);
+  font-size: 3em;
+  margin-bottom: 20px;
+}
+</style>
