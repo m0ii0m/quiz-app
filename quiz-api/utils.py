@@ -1,5 +1,8 @@
+from collections import deque
 from jwt_utils import decode_token
-import hashlib
+import threading
+import time
+
 
 def extract_and_decode_token(request):
     token = request.headers.get("Authorization")
@@ -11,8 +14,26 @@ def extract_and_decode_token(request):
     decode_token(token)
     return token
 
-def get_hashed_password(password):
-	if not password:
-		return None
-	res = hashlib.md5(password.encode('UTF-8'))
-	return res.digest()
+
+class RateLimiter:
+
+    def __init__(self, max_events, window_seconds):
+        self.max_events = max_events
+        self.window_seconds = window_seconds
+        self.events = deque()
+        self.lock = threading.Lock()
+
+    def _purge(self, now):
+        while self.events and self.events[0] <= now - self.window_seconds:
+            self.events.popleft()
+
+    def is_limited(self):
+        with self.lock:
+            self._purge(time.monotonic())
+            return len(self.events) >= self.max_events
+
+    def hit(self):
+        with self.lock:
+            now = time.monotonic()
+            self._purge(now)
+            self.events.append(now)

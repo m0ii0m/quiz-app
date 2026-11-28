@@ -40,8 +40,7 @@ async function loadQuestion() {
       return;
     }
 
-    //const resp = await quizApiService.call('get', `/questions/${questionId.value}`, null, token);
-    const resp = await quizApiService.getQuestionById(questionId.value);
+    const resp = await quizApiService.getQuestionById(questionId.value, token);
     const q = resp?.data;
     if (!q) throw new Error('Question introuvable');
 

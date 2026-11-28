@@ -72,21 +72,23 @@ class Answers:
             text_4      = raw[11] if len(raw) > 11 else None, is_correct_4=bool(raw[12]) if len(raw) > 12 else None
         )
 
-    def to_dict(self):
-        possible_answers = [
-            {"text": self.text_1, "isCorrect": self.is_correct_1},
-            {"text": self.text_2, "isCorrect": self.is_correct_2}
-        ]
+    def to_dict(self, include_correct=True):
+        pairs = [(self.text_1, self.is_correct_1), (self.text_2, self.is_correct_2)]
         if self.text_3 is not None:
-            possible_answers.append({"text": self.text_3, "isCorrect": self.is_correct_3})
+            pairs.append((self.text_3, self.is_correct_3))
         if self.text_4 is not None:
-            possible_answers.append({"text": self.text_4, "isCorrect": self.is_correct_4})
+            pairs.append((self.text_4, self.is_correct_4))
+
+        possible_answers = [
+            {"text": text, "isCorrect": is_correct} if include_correct else {"text": text}
+            for text, is_correct in pairs
+        ]
 
         return {
             "question_id": self.question_id,
             "possibleAnswers": possible_answers
         }
-    
+
     def get_correct_answer_index(self):
         if self.is_correct_1:
             return 1
@@ -100,23 +102,36 @@ class Answers:
             return None
 
 class Participation:
+    MAX_PLAYER_NAME_LENGTH = 30
+
     def __init__(self, player_name: str, score: int):
         self.player_name = player_name
         self.score = score
 
     @classmethod
     def from_payload(cls, payload: dict, total_questions: int, correct_answers: list):
-        answers = payload.get("answers", [])
+        if not isinstance(payload, dict):
+            raise ValueError("Invalid payload.")
 
-        print(f"Total questions: {total_questions}, Answers provided: {answers}, Correct answers: {correct_answers}")
+        player_name = payload.get("playerName")
+        if not isinstance(player_name, str):
+            raise ValueError("playerName is required.")
+        player_name = player_name.strip()
+        if not 1 <= len(player_name) <= cls.MAX_PLAYER_NAME_LENGTH:
+            raise ValueError(f"playerName must be between 1 and {cls.MAX_PLAYER_NAME_LENGTH} characters.")
+        if not player_name.isprintable():
+            raise ValueError("playerName contains invalid characters.")
 
-        if len(answers) != total_questions:
+        answers = payload.get("answers")
+        if not isinstance(answers, list) or len(answers) != total_questions:
             raise ValueError("The number of answers does not match the total number of questions.")
+        if any(type(answer) is not int or not 1 <= answer <= 4 for answer in answers):
+            raise ValueError("Each answer must be an integer between 1 and 4.")
 
         score = sum(1 for i, answer in enumerate(answers) if i < len(correct_answers) and answer == correct_answers[i])
 
         return cls(
-            player_name=payload.get("playerName"),
+            player_name=player_name,
             score=score
         )
 

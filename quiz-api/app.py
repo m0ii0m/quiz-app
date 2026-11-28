@@ -10,7 +10,7 @@ load_dotenv()
 
 from jwt_utils import build_token
 from utils import *
-import db_utils, os
+import db_utils, hmac, os
 
 DB_FILE = os.getenv('DB_FILE', 'quiz.db')
 PASSWORD = os.getenv('PASSWORD')
@@ -26,7 +26,17 @@ if not os.path.exists(DB_FILE):
 
 
 app = Flask(__name__)
-CORS(app)
+
+app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024
+MAX_PARTICIPATION_BODY = 16 * 1024
+
+cors_origins = [o.strip() for o in os.getenv('CORS_ORIGINS', '').split(',') if o.strip()]
+if cors_origins:
+    CORS(app, origins=cors_origins)
+
+login_failures_per_minute = RateLimiter(max_events=5, window_seconds=60)
+login_failures_per_hour = RateLimiter(max_events=30, window_seconds=3600)
+participations_per_minute = RateLimiter(max_events=60, window_seconds=60)
 
 # All routes are served under /api (same domain as the UI, routed by Traefik)
 app.wsgi_app = DispatcherMiddleware(NotFound(), {'/api': app.wsgi_app})
@@ -71,7 +81,8 @@ def GetQuizInfo():
         return "Server configuration error", 500
 
 
-def GetQuestion(identifier, by_position=False):
+def GetQuestion(identifier, by_position=False, include_correct=False):
+    db_connection = None
     try:
         db_connection = db_utils.create_connection(DB_FILE)
         if not db_connection:
@@ -83,7 +94,7 @@ def GetQuestion(identifier, by_position=False):
 
         if question and answers:
             response = question.to_dict()
-            response.update(answers.to_dict())
+            response.update(answers.to_dict(include_correct=include_correct))
             return response, 200
         else:
             return "Question not found", 404
@@ -100,26 +111,34 @@ def GetQuestionsByPosition():
     position = request.args.get('position', default=None, type=int)
     if not position:
         return "No position provided", 400
-    return GetQuestion(position, by_position=True)
+    return GetQuestion(position, by_position=True, include_correct=False)
 
 
 @app.route('/questions/<int:id>', methods=['GET'])
 def GetQuestionById(id):
-    return GetQuestion(id, by_position=False)
+    try:
+        extract_and_decode_token(request)
+    except Exception as e:
+        return str(e), 401
+    return GetQuestion(id, by_position=False, include_correct=True)
 
 
 @app.route('/login', methods=['POST'])
 def PostLogin():
-    payload = request.get_json()
-    hashed = get_hashed_password(payload.get("password"))
-    hashed_password = get_hashed_password(PASSWORD)
-    if not hashed_password:
-        print("Error: PASSWORD not set in .env file.")
-        return "Server configuration error", 500
-    if hashed == hashed_password:
+    if login_failures_per_minute.is_limited() or login_failures_per_hour.is_limited():
+        return "Too many failed login attempts, try again later.", 429
+
+    payload = request.get_json(silent=True)
+    password = payload.get("password") if isinstance(payload, dict) else None
+    if not isinstance(password, str):
+        return "Missing password", 400
+
+    if hmac.compare_digest(password.encode('utf-8'), PASSWORD.encode('utf-8')):
         return {"token": build_token()}, 200
-    else:
-        return "Wrong password", 401
+
+    login_failures_per_minute.hit()
+    login_failures_per_hour.hit()
+    return "Wrong password", 401
 
 
 @app.route('/questions', methods=['POST'])
@@ -130,10 +149,11 @@ def PostQuestions():
         return str(e), 401
 
     payload = request.get_json()
-    print(f"Received questions: {payload}")
+    print(f"Received question: {payload.get('title')!r}")
     question = Question.from_payload(payload)
     answers = Answers.from_payload(question.id, payload)
 
+    db_connection = None
     try:
         db_connection = db_utils.create_connection(DB_FILE)
         if not db_connection:
@@ -181,13 +201,19 @@ def PostRebuildDB():
     except Exception as e:
         print(f"Error: {e}")
         return "Server configuration error", 500
-    
+
 
 @app.route('/participations', methods=['POST'])
 def PostParticipation():
-    payload = request.get_json()
-    print(f"Received participation: {payload}")
+    if request.content_length is None or request.content_length > MAX_PARTICIPATION_BODY:
+        return "Payload too large", 413
+    if participations_per_minute.is_limited():
+        return "Too many participations, try again later.", 429
+    participations_per_minute.hit()
 
+    payload = request.get_json(silent=True)
+
+    db_connection = None
     try:
         db_connection = db_utils.create_connection(DB_FILE)
         if not db_connection:
@@ -223,7 +249,7 @@ def PostParticipation():
         if db_connection:
             db_utils.close_connection(db_connection)
         return "Server configuration error", 500
-    
+
 
 @app.route('/questions/<int:id>', methods=['DELETE'])
 def DeleteQuestionById(id):
@@ -251,7 +277,7 @@ def DeleteQuestionById(id):
         if db_connection:
             db_utils.close_connection(db_connection)
         return "Server configuration error", 500
-    
+
 
 @app.route('/questions/all', methods=['DELETE'])
 def DeleteAllQuestions():
@@ -284,7 +310,7 @@ def DeleteAllQuestions():
 		if db_connection:
 			db_utils.close_connection(db_connection)
 		return "Server configuration error", 500
-     
+
 
 @app.route('/participations/all', methods=['DELETE'])
 def DeleteAllParticipations():
@@ -311,7 +337,8 @@ def DeleteAllParticipations():
 		print(f"Error: {e}")
 		if db_connection:
 			db_utils.close_connection(db_connection)
-     
+		return "Server configuration error", 500
+
 
 @app.route('/questions/<int:id>', methods=['PUT'])
 def UpdateQuestionById(id):
@@ -319,12 +346,13 @@ def UpdateQuestionById(id):
         token = extract_and_decode_token(request)
     except Exception as e:
         return str(e), 401
-    
+
     payload = request.get_json()
-    print(f"Received questions: {payload}")
+    print(f"Updating question {id}: {payload.get('title')!r}")
     question = Question.from_payload(payload)
     answers = Answers.from_payload(question.id, payload)
 
+    db_connection = None
     try:
         db_connection = db_utils.create_connection(DB_FILE)
         if not db_connection:

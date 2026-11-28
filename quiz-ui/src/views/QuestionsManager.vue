@@ -12,7 +12,6 @@ const currentQuestionPosition = ref(1);
 const totalNumberOfQuestion = ref();
 const registeredScores = ref([]);
 const answers = ref([]);
-const currentScore = ref(0);
 const router = useRouter();
 const isAnswering = ref(false);
 
@@ -57,31 +56,24 @@ const answerClickedHandler = async (answer) => {
 
   DebugService.log(`Answer selected: ${answer}`);
   answers.value.push(answer);
-  if (currentQuestion.value.possibleAnswers[answer - 1].isCorrect) {
-    currentScore.value++;
-    DebugService.log('Correct answer! Current score:', currentScore.value);
-  } else {
-    DebugService.log('Incorrect answer. Current score remains:', currentScore.value);
-  }
   if (currentQuestionPosition.value < totalNumberOfQuestion.value) {
     await loadQuestionByPosition(currentQuestionPosition.value + 1);
   } else {
-    endQuiz();
+    await endQuiz();
   }
 
   isAnswering.value = false; // Définir l'état de chargement à false après le traitement
 };
 
-const endQuiz = () => {
-  participationStorageService.saveParticipationScore(currentScore.value);
+const endQuiz = async () => {
   const participationsData = {
     playerName: participationStorageService.getPlayerName(),
     answers: answers.value,
   };
   DebugService.log('Participation data to send:', participationsData);
-  quizApiService.postParticipation(participationsData).then((response) => {
-    DebugService.log(response);
-  });
+  const response = await quizApiService.postParticipation(participationsData);
+  DebugService.log(response);
+  participationStorageService.saveParticipationScore(response?.data?.score ?? null);
   DebugService.log('Quiz ended');
   router.push('/end-quiz');
 };

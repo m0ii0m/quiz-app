@@ -26,7 +26,7 @@ async function loadQuestion() {
   errorMsg.value = '';
   try {
     const token = localStorage.getItem('token');
-    const resp = await quizApiService.getQuestionById(id.value);
+    const resp = await quizApiService.getQuestionById(id.value, token);
     question.value = resp?.data ?? null;
     if (!question.value) throw new Error('Question introuvable');
   } catch (e) {

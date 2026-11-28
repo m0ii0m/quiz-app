@@ -36,6 +36,7 @@ function launchNewQuiz() {
         id="username"
         type="text"
         v-model="username"
+        maxlength="30"
         placeholder="Entrez votre nom de monstre"
       />
       <button @click="launchNewQuiz">Démarrer le quiz</button>

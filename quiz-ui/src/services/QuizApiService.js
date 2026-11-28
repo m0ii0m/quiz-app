@@ -31,8 +31,8 @@ export default {
   getQuizInfo() {
     return this.call('get', '/quiz-info');
   },
-  getQuestionById(id) {
-    return this.call('get', `/questions/${id}`);
+  getQuestionById(id, token) {
+    return this.call('get', `/questions/${id}`, null, token);
   },
   getQuestionByPosition(position) {
     return this.call('get', `/questions?position=${position}`);

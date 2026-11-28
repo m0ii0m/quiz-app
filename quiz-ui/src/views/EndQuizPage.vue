@@ -47,7 +47,8 @@ function goToHomePage() {
     <h1>Fin du Quiz</h1>
 
     <div class="score-section">
-      <h2>Votre score : {{ score }}</h2>
+      <h2 v-if="score !== null">Votre score : {{ score }}</h2>
+      <h2 v-else>Votre score n'a pas pu être enregistré.</h2>
       <h3 v-if="currentPlayerRank > 1">Votre classement : {{ currentPlayerRank }}ème</h3>
       <h3 v-else-if="currentPlayerRank === 1">Votre classement : {{ currentPlayerRank }}er</h3>
     </div>
