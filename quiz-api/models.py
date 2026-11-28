@@ -1,6 +1,3 @@
-from datetime import datetime
-
-
 class Question:
     def __init__(self, id: int, title: str, image: str, text: str, position: int):
         self.id       = id
@@ -12,7 +9,7 @@ class Question:
     @classmethod
     def from_payload(cls, payload: dict):
         return cls(
-            id          = int(datetime.now().strftime("%Y%m%d%H%M%S")),
+            id          = None,  # attribué par SQLite à l'insertion
             title       = payload.get("title"),
             image       = payload.get("image"),
             text        = payload.get("text"),

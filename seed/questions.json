@@ -1,0 +1,228 @@
+[
+  {
+    "text": "Quelle est l'origine étymologique exacte du mot \"Halloween\" ?",
+    "title": "L'Étymologie Sacrée",
+    "image": "images/01.png",
+    "possibleAnswers": [
+      {
+        "text": "Une contraction de \"All Hallows' Eve\" (La veille de tous les saints)",
+        "isCorrect": true
+      },
+      {
+        "text": "Un mot celte signifiant \"Festival des Esprits\"",
+        "isCorrect": false
+      },
+      {
+        "text": "Un vieux mot anglais pour \"Nuit des Sorcières\" (Hallow-Witch-Night)",
+        "isCorrect": false
+      },
+      {
+        "text": "Du nom du démon \"Halloweas\"",
+        "isCorrect": false
+      }
+    ]
+  },
+  {
+    "text": "Selon la légende irlandaise de \"Stingy Jack\", quel légume était utilisé à l'origine pour fabriquer les Jack-o'-lanterns avant l'introduction de la citrouille en Amérique ?",
+    "title": "La Lanterne Originelle",
+    "image": "images/02.png",
+    "possibleAnswers": [
+      {
+        "text": "Une pomme de terre",
+        "isCorrect": false
+      },
+      {
+        "text": "Une betterave",
+        "isCorrect": false
+      },
+      {
+        "text": "Un navet",
+        "isCorrect": true
+      },
+      {
+        "text": "Un chou",
+        "isCorrect": false
+      }
+    ]
+  },
+  {
+    "text": "Quelle fête mexicaine, qui coïncide avec la période d'Halloween, célèbre la mémoire des défunts avec des autels (ofrendas) et des crânes en sucre (calaveras) ?",
+    "title": "L'Autre Célébration",
+    "image": "images/03.png",
+    "possibleAnswers": [
+      {
+        "text": "Las Posadas",
+        "isCorrect": false
+      },
+      {
+        "text": "El Día de los Muertos",
+        "isCorrect": true
+      },
+      {
+        "text": "Cinco de Mayo",
+        "isCorrect": false
+      },
+      {
+        "text": "La Noche de Duelo",
+        "isCorrect": false
+      }
+    ]
+  },
+  {
+    "text": "Quelle pratique médiévale européenne est considérée comme un précurseur du \"Trick or Treat\" ?",
+    "title": "L'Origine du \"Trick or Treat\"",
+    "image": "images/04.png",
+    "possibleAnswers": [
+      {
+        "text": "Le \"Wassailing\"",
+        "isCorrect": false
+      },
+      {
+        "text": "Le \"Mumming\"",
+        "isCorrect": false
+      },
+      {
+        "text": "Le \"Souling\"",
+        "isCorrect": true
+      }
+    ]
+  },
+  {
+    "text": "Quelle autrice a écrit \"Frankenstein ou le Prométhée moderne\" (1818), une œuvre fondamentale du genre gothique souvent associée à Halloween ?",
+    "title": "Le Prométhée Moderne",
+    "image": "images/05.png",
+    "possibleAnswers": [
+      {
+        "text": "Ann Radcliffe",
+        "isCorrect": false
+      },
+      {
+        "text": "Mary Shelley",
+        "isCorrect": true
+      },
+      {
+        "text": "Bram Stoker",
+        "isCorrect": false
+      },
+      {
+        "text": "Edgar Allan Poe",
+        "isCorrect": false
+      }
+    ]
+  },
+  {
+    "text": "Dans quel pays actuel se trouve la Transylvanie, la région où se situe le château du Comte Dracula selon le roman de Bram Stoker ?",
+    "title": "Le Comte des Carpates",
+    "image": "images/06.png",
+    "possibleAnswers": [
+      {
+        "text": "La Hongrie",
+        "isCorrect": false
+      },
+      {
+        "text": "La Slovaquie",
+        "isCorrect": false
+      },
+      {
+        "text": "L'Albanie",
+        "isCorrect": false
+      },
+      {
+        "text": "La Roumanie",
+        "isCorrect": true
+      }
+    ]
+  },
+  {
+    "text": "Comment appelle-t-on la phobie spécifique et intense de la fête d'Halloween ?",
+    "title": "La Peur d'Halloween",
+    "image": "images/07.png",
+    "possibleAnswers": [
+      {
+        "text": "La Samhainophobie",
+        "isCorrect": true
+      },
+      {
+        "text": "La Coulrophobie",
+        "isCorrect": false
+      },
+      {
+        "text": "La Nyctophobie",
+        "isCorrect": false
+      },
+      {
+        "text": "L'Arachnophobie",
+        "isCorrect": false
+      }
+    ]
+  },
+  {
+    "text": "À quelle période la fête d'Halloween, dans sa version américaine moderne (déguisements et \"trick-or-treat\"), a-t-elle commencé à devenir populaire en France ?",
+    "title": "L'Arrivée en France",
+    "image": "images/08.png",
+    "possibleAnswers": [
+      {
+        "text": "Les années 1890",
+        "isCorrect": false
+      },
+      {
+        "text": "Les années 1950",
+        "isCorrect": false
+      },
+      {
+        "text": "La fin des années 1990",
+        "isCorrect": true
+      },
+      {
+        "text": "Les années 1920",
+        "isCorrect": false
+      }
+    ]
+  },
+  {
+    "text": "Quel réalisateur est derrière le film d'horreur \"Halloween\" (1978), qui a popularisé le genre \"slasher\" et introduit le personnage de Michael Myers ?",
+    "title": "Le Monstre du Cinéma",
+    "image": "images/09.png",
+    "possibleAnswers": [
+      {
+        "text": "Wes Craven",
+        "isCorrect": false
+      },
+      {
+        "text": "John Carpenter",
+        "isCorrect": true
+      },
+      {
+        "text": "Tobe Hooper",
+        "isCorrect": false
+      },
+      {
+        "text": "Alfred Hitchcock",
+        "isCorrect": false
+      }
+    ]
+  },
+  {
+    "text": "Quel bonbon, inventé dans les années 1880, est une friandise triangulaire tricolore (jaune, orange, blanc) emblématique d'Halloween aux États-Unis ?",
+    "title": "Le Sucre d'Automne",
+    "image": "images/10.png",
+    "possibleAnswers": [
+      {
+        "text": "Les Jelly Beans",
+        "isCorrect": false
+      },
+      {
+        "text": "Les M&M's",
+        "isCorrect": false
+      },
+      {
+        "text": "Les Candy Corns",
+        "isCorrect": true
+      },
+      {
+        "text": "Les Peeps",
+        "isCorrect": false
+      }
+    ]
+  }
+]

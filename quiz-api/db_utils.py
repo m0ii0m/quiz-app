@@ -67,9 +67,10 @@ def insert_question_and_answers(db_connection, question, answers):
         cursor = db_connection.cursor()
         cursor.execute("BEGIN TRANSACTION;")
         cursor.execute(
-            "INSERT INTO Question (id, text, title, image, position) VALUES (?, ?, ?, ?, ?)",
-            (question.id, question.text, question.title, question.image, question.position)
+            "INSERT INTO Question (text, title, image, position) VALUES (?, ?, ?, ?)",
+            (question.text, question.title, question.image, question.position)
         )
+        question.id = cursor.lastrowid
         cursor.execute(
             "INSERT INTO Answers (question_id, text_1, is_correct_1, text_2, is_correct_2, text_3, is_correct_3, text_4, is_correct_4) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (question.id, answers.text_1, answers.is_correct_1, answers.text_2, answers.is_correct_2, answers.text_3, answers.is_correct_3, answers.text_4, answers.is_correct_4)
