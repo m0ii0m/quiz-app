@@ -1,0 +1,48 @@
+services:
+  quiz-app-ui:
+    build: ./quiz-ui
+    container_name: quiz-app-ui
+    networks:
+      - internal
+    depends_on:
+      - quiz-app-api
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.quiz-app.rule=Host(`localhost`)"
+      - "traefik.http.routers.quiz-app.entrypoints=web"
+      - "traefik.http.services.quiz-app.loadbalancer.server.port=80"
+
+  quiz-app-api:
+    build: ./quiz-api
+    container_name: quiz-app-api
+    user: "996:111"
+    environment:
+      - DB_FILE=/app/data/quiz.db
+      - PASSWORD=${PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+    volumes:
+      - ./.docker-data/data:/app/data
+    networks:
+      - internal
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.quiz-app-api.rule=Host(`localhost`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.quiz-app-api.entrypoints=web"
+      - "traefik.http.services.quiz-app-api.loadbalancer.server.port=5000"
+
+  traefik:
+    image: traefik:v3
+    container_name: quiz-app_traefik
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - internal
+
+networks:
+  internal:

@@ -1,2 +1,8 @@
 node_modules
+dist
 .vscode
+.env
+.env.*
+.git
+.docker-data/
+*.code-workspace

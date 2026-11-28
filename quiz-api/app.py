@@ -2,20 +2,34 @@ from models import *
 from dotenv import load_dotenv
 from flask import Flask, request
 from flask_cors import CORS
+from werkzeug.exceptions import NotFound
+from werkzeug.middleware.dispatcher import DispatcherMiddleware
+
+# Load environment variables from .env file (before importing jwt_utils, which reads JWT_SECRET)
+load_dotenv()
+
 from jwt_utils import build_token
 from utils import *
 import db_utils, os
 
-# Load environment variables from .env file
-load_dotenv()
-
-# Define global variables with default values, overridden by .env if present
 DB_FILE = os.getenv('DB_FILE', 'quiz.db')
-PASSWORD = os.getenv('PASSWORD', 'iloveflask')
+PASSWORD = os.getenv('PASSWORD')
+if not PASSWORD:
+    raise RuntimeError("PASSWORD is not set (see .env.example)")
+
+# Create the database from the template on startup if it does not exist yet
+os.makedirs(os.path.dirname(DB_FILE) or '.', exist_ok=True)
+if not os.path.exists(DB_FILE):
+    print(f"Database file '{DB_FILE}' not found. Building from template.")
+    if not db_utils.rebuild_db_from_template(DB_FILE):
+        raise RuntimeError("Could not create the database from the template")
 
 
 app = Flask(__name__)
 CORS(app)
+
+# All routes are served under /api (same domain as the UI, routed by Traefik)
+app.wsgi_app = DispatcherMiddleware(NotFound(), {'/api': app.wsgi_app})
 
 
 @app.route('/')

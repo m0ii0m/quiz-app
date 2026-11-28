@@ -1,30 +1,25 @@
 # Image de l'API basée sur une image python
-FROM python:3.9-alpine
+FROM python:3.13-alpine
 
-# Création et positionnement du répertoire par défaut dans le container
 WORKDIR /app
 
-# Copie du fichier requirements local (machine hôte) vers le container 
-# (répertoire /app, car il s'agit du WORKDIR)
+# Dépendances d'abord, pour profiter du cache Docker
 COPY requirements.txt requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Installation des dépendances dans le container
-RUN pip install -r requirements.txt
+ENV FLASK_DEBUG=0 \
+    FLASK_ENV=production \
+    FLASK_APP=app.py \
+    PYTHONUNBUFFERED=1
 
-# Creation d'une base vide
-RUN touch quiz.db
-
-# Variables d'environement de production
-ENV FLASK_DEBUG=0
-ENV FLASK_ENV=production
-ENV FLASK_APP=app.py
-
-# Copie de l'ensemble du code + dépendances
+# Code + modèle de base vide (db_empty.db.save)
 COPY . .
 
-# Informations sur l'image
-LABEL maintainer="HO Richard <richard.ho@edu.esiee.fr>" \
-    version="1.0"
+# La base vit dans /app/data (bind mount) ; elle est créée au démarrage depuis le modèle si absente
+RUN mkdir -p /app/data
 
-# Commande de démarrage du serveur gunicorn
+LABEL maintainer="HO Richard <richard.ho@edu.esiee.fr>"
+
+EXPOSE 5000
+
 CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app", "--log-level", "info", "--error-logfile", "-", "--access-logfile", "-"]

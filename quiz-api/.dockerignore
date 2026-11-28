@@ -1,5 +1,10 @@
 .venv/
+venv/
 .vscode
 __pycache__
 *.db
 .env
+.env-dev
+.git
+.docker-data/
+*.code-workspace

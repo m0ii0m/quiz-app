@@ -1,5 +1,6 @@
 import jwt
 import datetime
+import os
 from werkzeug.exceptions import Unauthorized
 
 
@@ -12,7 +13,9 @@ class JwtError(Exception):
         super().__init__(self.message)
 
 
-secret = "Messieurs Régent, Raffut et Rictus offrent leurs compliments et rappellent que la curiosité a ses périls."
+secret = os.getenv('JWT_SECRET')
+if not secret:
+    raise RuntimeError("JWT_SECRET is not set (see .env.example)")
 expiration_in_seconds = 3600
 
 

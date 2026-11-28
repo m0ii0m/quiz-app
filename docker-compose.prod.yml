@@ -1,0 +1,44 @@
+services:
+  quiz-app-ui:
+    image: m0ii0m69/quiz-app-ui:latest
+    container_name: quiz-app-ui
+    pull_policy: always
+    restart: unless-stopped
+    networks:
+      - internal
+      - web
+    depends_on:
+      - quiz-app-api
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=web"
+      - "traefik.http.routers.quiz-app.rule=Host(`quiz.moiiom.fr`)"
+      - "traefik.http.routers.quiz-app.entrypoints=web"
+      - "traefik.http.services.quiz-app.loadbalancer.server.port=80"
+
+  quiz-app-api:
+    image: m0ii0m69/quiz-app-api:latest
+    container_name: quiz-app-api
+    pull_policy: always
+    restart: unless-stopped
+    user: "996:111"
+    environment:
+      - DB_FILE=/app/data/quiz.db
+      - PASSWORD=${PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+    volumes:
+      - /mnt/Stockage1/Ludovic/docker/data/quiz-app/data:/app/data
+    networks:
+      - internal
+      - web
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=web"
+      - "traefik.http.routers.quiz-app-api.rule=Host(`quiz.moiiom.fr`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.quiz-app-api.entrypoints=web"
+      - "traefik.http.services.quiz-app-api.loadbalancer.server.port=5000"
+
+networks:
+  internal:
+  web:
+    external: true
