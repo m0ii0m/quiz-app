@@ -4,6 +4,7 @@ from flask import Flask, request
 from flask_cors import CORS
 from werkzeug.exceptions import NotFound
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 # Load environment variables from .env file (before importing jwt_utils, which reads JWT_SECRET)
 load_dotenv()
@@ -34,12 +35,22 @@ cors_origins = [o.strip() for o in os.getenv('CORS_ORIGINS', '').split(',') if o
 if cors_origins:
     CORS(app, origins=cors_origins)
 
-login_failures_per_minute = RateLimiter(max_events=5, window_seconds=60)
-login_failures_per_hour = RateLimiter(max_events=30, window_seconds=3600)
-participations_per_minute = RateLimiter(max_events=60, window_seconds=60)
+login_failures_per_ip_minute = RateLimiter(max_events=5, window_seconds=60)
+login_failures_per_ip_hour = RateLimiter(max_events=30, window_seconds=3600)
+login_failures_global_hour = RateLimiter(max_events=300, window_seconds=3600)
+participations_per_ip_minute = RateLimiter(max_events=30, window_seconds=60)
+participations_global_minute = RateLimiter(max_events=300, window_seconds=60)
 
 # All routes are served under /api (same domain as the UI, routed by Traefik)
 app.wsgi_app = DispatcherMiddleware(NotFound(), {'/api': app.wsgi_app})
+
+TRUSTED_PROXY_COUNT = int(os.getenv('TRUSTED_PROXY_COUNT', '1'))
+if TRUSTED_PROXY_COUNT > 0:
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=TRUSTED_PROXY_COUNT, x_proto=0, x_host=0, x_port=0, x_prefix=0)
+
+
+def client_ip():
+    return request.remote_addr or 'unknown'
 
 
 @app.route('/')
@@ -125,7 +136,10 @@ def GetQuestionById(id):
 
 @app.route('/login', methods=['POST'])
 def PostLogin():
-    if login_failures_per_minute.is_limited() or login_failures_per_hour.is_limited():
+    ip = client_ip()
+    if (login_failures_per_ip_minute.is_limited(ip)
+            or login_failures_per_ip_hour.is_limited(ip)
+            or login_failures_global_hour.is_limited()):
         return "Too many failed login attempts, try again later.", 429
 
     payload = request.get_json(silent=True)
@@ -136,8 +150,10 @@ def PostLogin():
     if hmac.compare_digest(password.encode('utf-8'), PASSWORD.encode('utf-8')):
         return {"token": build_token()}, 200
 
-    login_failures_per_minute.hit()
-    login_failures_per_hour.hit()
+    print(f"Failed login attempt from {ip}")
+    login_failures_per_ip_minute.hit(ip)
+    login_failures_per_ip_hour.hit(ip)
+    login_failures_global_hour.hit()
     return "Wrong password", 401
 
 
@@ -207,9 +223,11 @@ def PostRebuildDB():
 def PostParticipation():
     if request.content_length is None or request.content_length > MAX_PARTICIPATION_BODY:
         return "Payload too large", 413
-    if participations_per_minute.is_limited():
+    ip = client_ip()
+    if participations_per_ip_minute.is_limited(ip) or participations_global_minute.is_limited():
         return "Too many participations, try again later.", 429
-    participations_per_minute.hit()
+    participations_per_ip_minute.hit(ip)
+    participations_global_minute.hit()
 
     payload = request.get_json(silent=True)
 

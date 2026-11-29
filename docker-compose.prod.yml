@@ -26,6 +26,7 @@ services:
       - DB_FILE=/app/data/quiz.db
       - PASSWORD=${PASSWORD}
       - JWT_SECRET=${JWT_SECRET}
+      - TRUSTED_PROXY_COUNT=${TRUSTED_PROXY_COUNT:-1}
     volumes:
       - /mnt/Stockage1/Ludovic/docker/data/quiz-app/data:/app/data
     networks:

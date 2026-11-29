@@ -16,24 +16,42 @@ def extract_and_decode_token(request):
 
 
 class RateLimiter:
+    # Fenêtre glissante en mémoire, une file d'événements par clé (ex. IP du client).
+    # Sans clé, la limite est globale. Thread-safe, mais propre au processus : 1 seul worker gunicorn.
 
     def __init__(self, max_events, window_seconds):
         self.max_events = max_events
         self.window_seconds = window_seconds
-        self.events = deque()
+        self.events = {}
         self.lock = threading.Lock()
+        self.last_cleanup = time.monotonic()
 
-    def _purge(self, now):
-        while self.events and self.events[0] <= now - self.window_seconds:
-            self.events.popleft()
+    def _purge(self, key, now):
+        queue = self.events.get(key)
+        while queue and queue[0] <= now - self.window_seconds:
+            queue.popleft()
+        return queue
 
-    def is_limited(self):
+    def _cleanup(self, now):
+        if now - self.last_cleanup < self.window_seconds:
+            return
+        self.last_cleanup = now
+        for key in list(self.events):
+            if not self._purge(key, now):
+                del self.events[key]
+
+    def is_limited(self, key=None):
         with self.lock:
-            self._purge(time.monotonic())
-            return len(self.events) >= self.max_events
+            queue = self._purge(key, time.monotonic())
+            return bool(queue) and len(queue) >= self.max_events
 
-    def hit(self):
+    def hit(self, key=None):
         with self.lock:
             now = time.monotonic()
-            self._purge(now)
-            self.events.append(now)
+            self._cleanup(now)
+            self.events.setdefault(key, deque()).append(now)
+            self._purge(key, now)
+
+    def reset(self):
+        with self.lock:
+            self.events.clear()

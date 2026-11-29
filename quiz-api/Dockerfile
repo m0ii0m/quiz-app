@@ -22,4 +22,7 @@ LABEL maintainer="HO Richard <richard.ho@edu.esiee.fr>"
 
 EXPOSE 5000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app", "--log-level", "info", "--error-logfile", "-", "--access-logfile", "-"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--worker-class", "gthread", "--workers", "1", "--threads", "4", \
+     "--log-level", "info", "--error-logfile", "-", "--access-logfile", "-", \
+     "--access-logformat", "%(h)s %(t)s \"%(r)s\" %(s)s %(b)s xff=\"%({x-forwarded-for}i)s\"", \
+     "app:app"]
