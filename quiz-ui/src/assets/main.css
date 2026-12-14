@@ -5,14 +5,14 @@
   margin: 0 auto;
   padding: 2rem;
   font-weight: normal;
-  background: #1a1a1a; /* Fond sombre pour l'ambiance Halloween */
-  border: 2px solid var(--color-accent); /* Bordure orange via variable */
-  box-shadow: 0 0 20px var(--color-accent); /* Lueur orange */
+  background: #1a1a1a; /* Dark background for the Halloween mood */
+  border: 2px solid var(--color-accent); /* Orange border from the variable */
+  box-shadow: 0 0 20px var(--color-accent); /* Orange glow */
   position: relative;
-  overflow: hidden; /* pour l’overlay de brouillard */
+  overflow: hidden; /* for the fog overlay */
 }
 
-/* Liens */
+/* Links */
 a,
 .green {
   text-decoration: none;
@@ -26,12 +26,12 @@ a,
 
 @media (hover: hover) {
   a:hover {
-    background-color: var(--color-accent-weak); /* Lueur orange au survol */
+    background-color: var(--color-accent-weak); /* Orange glow on hover */
     box-shadow: 0 0 10px var(--color-accent-strong);
   }
 }
 
-/* États focus accessibles */
+/* Accessible focus states */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -42,7 +42,7 @@ textarea:focus-visible {
   border-radius: 6px;
 }
 
-/* Respecte la préférence "réduire les animations" */
+/* Honour the "reduce motion" preference */
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
@@ -54,18 +54,18 @@ textarea:focus-visible {
   body {
     display: flex;
     place-items: center;
-    background: #000; /* Fond noir pour le corps */
+    background: #000; /* Black background for the body */
   }
 
   #app {
     display: grid;
-    grid-template-columns: 1fr; /* Une seule colonne pour un meilleur contrôle */
+    grid-template-columns: 1fr; /* Single column for better control */
     padding: 0 2rem;
     gap: 2rem;
   }
 }
 
-/* Titres avec effet “bougie” */
+/* Headings with a "candle" effect */
 h1,
 h2,
 h3,
@@ -73,7 +73,7 @@ h4,
 h5,
 h6 {
   font-family: 'Creepster', cursive;
-  color: var(--color-accent); /* Titres en orange */
+  color: var(--color-accent); /* Orange headings */
   text-shadow: 0 0 8px var(--color-accent);
   letter-spacing: 0.5px;
   animation: candle 4s infinite ease-in-out;
@@ -97,7 +97,7 @@ h6 {
   }
 }
 
-/* Boutons “citrouille” */
+/* "Pumpkin" buttons */
 button {
   background: var(--color-accent);
   color: #000;
@@ -115,7 +115,7 @@ button {
   box-shadow: 0 0 12px var(--color-accent-strong);
 }
 button:hover {
-  background-color: var(--color-purple); /* Violet au survol */
+  background-color: var(--color-purple); /* Purple on hover */
   color: #fff;
   transform: translateY(-1px) scale(1.02);
   box-shadow: 0 0 18px rgba(155, 89, 182, 0.6);
@@ -124,7 +124,7 @@ button:active {
   transform: translateY(0) scale(0.98);
 }
 
-/* Inputs “dark ritual” */
+/* "Dark ritual" inputs */
 input,
 textarea {
   background-color: #222;
@@ -139,7 +139,7 @@ textarea::placeholder {
   color: rgba(255, 255, 255, 0.55);
 }
 
-/* Overlay de “brouillard” animé dans le conteneur */
+/* Animated "fog" overlay inside the container */
 #app::before {
   content: '';
   position: absolute;
@@ -165,7 +165,7 @@ textarea::placeholder {
   }
 }
 
-/* Séparateur “toile d’araignée” optionnel */
+/* Optional "spider web" separator */
 .hr-web {
   border: none;
   height: 1px;
@@ -190,7 +190,7 @@ textarea::placeholder {
   right: 0;
 }
 
-/* Sélection & scrollbars assortis */
+/* Matching selection and scrollbars */
 ::selection {
   background: var(--color-accent);
   color: #000;
@@ -208,19 +208,19 @@ textarea::placeholder {
   background: var(--color-accent);
 }
 
-/* --- Citrouilles dans les marges gauche/droite (version visible partout) --- */
+/* --- Pumpkins in the left/right margins (visible everywhere) --- */
 .pumpkins {
   position: fixed;
   top: 0;
   bottom: 0;
-  /* largeur = marge restante à gauche/droite, min 64px pour qu'on les voie, pas de cap max */
+  /* width = remaining left/right margin, at least 64px so they stay visible, no upper cap */
   width: clamp(64px, calc((100vw - 1280px) / 2), 9999px);
-  pointer-events: none; /* ne bloque jamais les clics */
+  pointer-events: none; /* never blocks clicks */
   display: grid;
   align-content: space-around;
   justify-items: center;
   padding: 4vh 0;
-  z-index: 9999; /* au-dessus de tout */
+  z-index: 9999; /* above everything */
   opacity: 1;
 }
 .pumpkins.left {
@@ -230,7 +230,7 @@ textarea::placeholder {
   right: 0;
 }
 
-/* Sur petits écrans, on garde une mini marge et on diminue l'opacité */
+/* On small screens, keep a tiny margin and lower the opacity */
 @media (max-width: 1024px) {
   .pumpkins {
     width: 64px;
@@ -238,7 +238,7 @@ textarea::placeholder {
   }
 }
 
-/* Icône citrouille (SVG orange vif en data URI) + halo */
+/* Pumpkin icon (bright orange SVG as a data URI) + glow */
 .pumpkin {
   position: relative;
   width: clamp(64px, 9vw, 140px);
@@ -257,7 +257,7 @@ textarea::placeholder {
   opacity: 1;
 }
 
-/* Halo lumineux bien visible même sur fond noir */
+/* Bright glow, visible even on a black background */
 .pumpkin::after {
   content: '';
   position: absolute;
@@ -268,13 +268,13 @@ textarea::placeholder {
   z-index: -1;
 }
 
-/* Petit highlight au survol du bord de l'écran (optionnel) */
+/* Small highlight when hovering the screen edge (optional) */
 .pumpkins.left:hover .pumpkin,
 .pumpkins.right:hover .pumpkin {
   filter: drop-shadow(0 0 16px var(--color-accent));
 }
 
-/* Accessibilité : immobilise si l’utilisateur préfère réduire les animations */
+/* Accessibility: keep still if the user prefers reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .pumpkin {
     transform: none !important;

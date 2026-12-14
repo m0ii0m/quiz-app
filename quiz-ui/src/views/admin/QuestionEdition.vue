@@ -8,11 +8,11 @@ import AdminHeader from '@/components/AdminHeader.vue';
 const route = useRoute();
 const router = useRouter();
 
-// Mode automatique selon la route : new => create, sinon edit
+// Mode follows the route: new => create, otherwise edit
 const isCreate = computed(() => route.path.endsWith('/new'));
 const questionId = computed(() => route.params.id);
 
-// --- Formulaire réactif ---
+// --- Reactive form ---
 const form = reactive({
   position: 1,
   title: '',
@@ -29,7 +29,7 @@ const form = reactive({
 const loading = ref(false);
 const errorMsg = ref('');
 
-// --- Chargement si on est en mode edit ---
+// --- Load the question in edit mode ---
 async function loadQuestion() {
   if (isCreate.value) return;
   loading.value = true;
@@ -44,12 +44,12 @@ async function loadQuestion() {
     const q = resp?.data;
     if (!q) throw new Error('Question introuvable');
 
-    // Clone dans form (pas de props ici, mais on copie quand même proprement)
+    // Clone into the form (no props here, but copy cleanly anyway)
     form.position = q.position ?? 1;
     form.title = q.title ?? '';
     form.text = q.text ?? '';
     form.image = q.image ?? '';
-    // Forçage pour avoir 4 réponses
+    // Always have 4 answers
     const arr = (q.possibleAnswers ?? []).slice(0, 4);
     while (arr.length < 4) arr.push({ text: '', isCorrect: false });
     form.answers = arr;
@@ -71,7 +71,7 @@ function toggleCorrect(idx) {
   });
 }
 
-// --- Validation minimale ---
+// --- Minimal validation ---
 function validate() {
   if (!Number.isInteger(Number(form.position)) || Number(form.position) < 1)
     return 'Position invalide.';
@@ -83,7 +83,7 @@ function validate() {
   return null;
 }
 
-// --- Sauvegarde (POST si create, PUT si edit) ---
+// --- Save (POST on create, PUT on edit) ---
 async function save() {
   const err = validate();
   if (err) {

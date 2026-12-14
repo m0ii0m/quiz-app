@@ -9,7 +9,7 @@
   --vt-c-black-mute: #2f2f2f;
 
   --vt-c-indigo: #ff7f00; /* Orange */
-  --vt-c-purple: #9b59b6; /* Violet */
+  --vt-c-purple: #9b59b6; /* Purple */
 
   --vt-c-divider-light-1: rgba(255, 127, 0, 0.29);
   --vt-c-divider-light-2: rgba(255, 127, 0, 0.12);
@@ -36,11 +36,11 @@
 
   --section-gap: 160px;
 
-  /* Ajouts Halloween / accessibilité */
-  --color-accent: var(--vt-c-indigo); /* orange principal */
-  --color-accent-weak: rgba(255, 127, 0, 0.2); /* halo léger */
-  --color-accent-strong: rgba(255, 127, 0, 0.6); /* halo fort */
-  --color-purple: var(--vt-c-purple); /* violet secondaire */
+  /* Halloween / accessibility additions */
+  --color-accent: var(--vt-c-indigo); /* main orange */
+  --color-accent-weak: rgba(255, 127, 0, 0.2); /* soft glow */
+  --color-accent-strong: rgba(255, 127, 0, 0.6); /* strong glow */
+  --color-purple: var(--vt-c-purple); /* secondary purple */
   --focus-ring: 0 0 0 3px var(--color-accent-strong);
 }
 

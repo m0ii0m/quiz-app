@@ -15,10 +15,10 @@ const currentPlayerName = ref(participationStorageService.getPlayerName());
 onMounted(async () => {
   score.value = participationStorageService.getParticipationScore();
   try {
-    //J'appelle le service
+    // Call the service
     const response = await quizApiService.getQuizInfo();
 
-    //Vérfication si j'ai bien une réponse valable
+    // Check that the response is valid
     if (response && response.data) {
       registeredScores.value = response.data.scores;
 

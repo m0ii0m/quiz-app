@@ -28,7 +28,7 @@ async function loadQuestions() {
     const resp = await quizApiService.call('get', '/questions', null, token);
     questions.value = resp?.data ?? [];
     */
-    //récupérer le nombre total de questions
+    // Get the total number of questions
     const info = await quizApiService.getQuizInfo();
     totalQuestions.value = info?.data?.size ?? 0;
     if (!totalQuestions.value || totalQuestions.value <= 0) {
@@ -36,13 +36,13 @@ async function loadQuestions() {
       return;
     }
 
-    //Créer les requêtes parallèles car ça les fait parallèlement et plus vite et pas une fois pour chaque requête accumulée
+    // Build the requests up front so they run in parallel instead of one after another
     const requests = [];
     for (let pos = 1; pos <= totalQuestions.value; pos++) {
-      requests.push(quizApiService.getQuestionByPosition(pos)); //Sans Await, du coup on reçois des promises à la place des réponses
+      requests.push(quizApiService.getQuestionByPosition(pos)); // No await: collect promises, not responses
     }
-    //Envoi des requêtes en parallèle
-    const settled = await Promise.allSettled(requests); // On attend que toutes les promesses soient réglées
+    // Send the requests in parallel
+    const settled = await Promise.allSettled(requests); // Wait until every promise is settled
     const loadedQuestions = [];
     for (const result of settled) {
       if (result.status === 'fulfilled' && result.value?.data) {
@@ -61,7 +61,7 @@ async function loadQuestions() {
 }
 
 function goCreate() {
-  router.push('/admin/questions/new'); // route dédiée à la création (page à faire plus tard)
+  router.push('/admin/questions/new'); // dedicated creation route
 }
 </script>
 

@@ -1,5 +1,5 @@
-# Étape 1 : build du bundle Vue/Vite
-FROM node:lts-alpine AS build
+# Stage 1: build the Vue/Vite bundle
+FROM node:26.15.0-alpine3.25 AS build
 
 WORKDIR /app
 
@@ -8,13 +8,13 @@ RUN npm ci
 
 COPY . .
 
-# L'API est servie sur le même domaine sous /api (routage Traefik, en local comme sur le serveur)
+# The API is served on the same domain under /api (Traefik routing, locally and on the server)
 ENV VITE_API_URL=/api
 
 RUN npm run build
 
-# Étape 2 : fichiers statiques servis par nginx
-FROM nginx:alpine
+# Stage 2: static files served by unprivileged nginx (listens on 8080)
+FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
-EXPOSE 80
+EXPOSE 8080

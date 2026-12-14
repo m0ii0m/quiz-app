@@ -1,0 +1,37 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/quiz-ui"]
+    schedule: { interval: weekly, day: monday, time: "08:00", timezone: Europe/Paris }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: build, include: scope }
+    groups:
+      npm: { patterns: ["*"], update-types: [minor, patch] }
+      npm-security: { applies-to: security-updates, patterns: ["*"] }
+
+  - package-ecosystem: pip
+    directories: ["/quiz-api"]
+    schedule: { interval: weekly, day: monday, time: "08:00", timezone: Europe/Paris }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: build, include: scope }
+    groups:
+      pip: { patterns: ["*"], update-types: [minor, patch] }
+      pip-security: { applies-to: security-updates, patterns: ["*"] }
+
+  - package-ecosystem: docker
+    directories: ["/quiz-api", "/quiz-ui"]
+    schedule: { interval: weekly, day: monday, time: "08:00", timezone: Europe/Paris }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: build, include: scope }
+    groups:
+      docker: { patterns: ["*"], update-types: [minor, patch] }
+      docker-security: { applies-to: security-updates, patterns: ["*"] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "08:00", timezone: Europe/Paris }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: ci, include: scope }
+    groups:
+      actions: { patterns: ["*"], update-types: [minor, patch] }
+      actions-security: { applies-to: security-updates, patterns: ["*"] }

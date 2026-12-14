@@ -17,8 +17,8 @@ def extract_and_decode_token(request):
 
 
 class RateLimiter:
-    # Fenêtre glissante en mémoire, une file d'événements par clé (ex. IP du client).
-    # Sans clé, la limite est globale. Thread-safe, mais propre au processus : 1 seul worker gunicorn.
+    # In-memory sliding window, one event queue per key (e.g. client IP).
+    # Without a key, the limit is global. Thread-safe but per-process: a single gunicorn worker.
 
     def __init__(self, max_events, window_seconds):
         self.max_events = max_events

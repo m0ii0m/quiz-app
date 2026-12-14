@@ -20,7 +20,7 @@ export default {
 
   saveParticipationScore(participationScore) {
     if (typeof window === 'undefined') return;
-    // on stringify pour supporter nombre/objet
+    // stringify to support numbers and objects
     window.localStorage.setItem(PARTICIPATION_SCORE_KEY, JSON.stringify(participationScore));
   },
 

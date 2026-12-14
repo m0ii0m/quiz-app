@@ -1,3 +1,11 @@
-saves
+# Secrets
 .env
+
+# Local Docker data
 .docker-data/
+
+# Editor workspaces
+*.code-workspace
+
+# Python tooling
+.ruff_cache/
