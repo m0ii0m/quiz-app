@@ -1,3 +1,6 @@
+# docker-compose.prod.yml — SERVER (copied to /opt/hosting/quiz-app/docker-compose.yml)
+# Local twin: docker-compose.yml (same services, internal ports,
+# variables and mount paths: every change goes into both files).
 services:
   quiz-app-ui:
     image: m0ii0m69/quiz-app-ui:latest
@@ -14,7 +17,7 @@ services:
       - "traefik.docker.network=web"
       - "traefik.http.routers.quiz-app.rule=Host(`quiz.moiiom.fr`)"
       - "traefik.http.routers.quiz-app.entrypoints=web"
-      - "traefik.http.services.quiz-app.loadbalancer.server.port=80"
+      - "traefik.http.services.quiz-app.loadbalancer.server.port=8080"
 
   quiz-app-api:
     image: m0ii0m69/quiz-app-api:latest
@@ -26,7 +29,7 @@ services:
       - DB_FILE=/app/data/quiz.db
       - PASSWORD=${PASSWORD}
       - JWT_SECRET=${JWT_SECRET}
-      - TRUSTED_PROXY_COUNT=${TRUSTED_PROXY_COUNT:-1}
+      - TRUSTED_PROXY_COUNT=${TRUSTED_PROXY_COUNT:-2}
     volumes:
       - /mnt/Stockage1/Ludovic/docker/data/quiz-app/data:/app/data
     networks:

@@ -179,13 +179,13 @@ def PostQuestions():
             print("Error: Could not connect to the database.")
             return "Server configuration error", 500
 
-        # Vérifie si la position est valide
+        # Check that the position is valid
         total_questions = db_utils.count_questions(db_connection)
         if total_questions is None or question.position > total_questions + 1:
             db_utils.close_connection(db_connection)
             return "Invalid position: exceeds total number of questions.", 400
 
-        # Décale les positions si nécessaire
+        # Shift the other positions if needed
         if not db_utils.shift_positions(db_connection, question.position):
             db_utils.close_connection(db_connection)
             return "Server configuration error", 500

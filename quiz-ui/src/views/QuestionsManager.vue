@@ -48,10 +48,10 @@ const loadQuestionByPosition = async (position) => {
 const answerClickedHandler = async (answer) => {
   if (isAnswering.value) {
     DebugService.log('Answer is being processed, please wait...');
-    return; // Ignore les clics si une réponse est déjà en cours de traitement
+    return; // Ignore clicks while an answer is being processed
   }
 
-  isAnswering.value = true; // Définir l'état de chargement à true
+  isAnswering.value = true; // Set the loading state
 
   DebugService.log(`Answer selected: ${answer}`);
   answers.value.push(answer);
@@ -61,7 +61,7 @@ const answerClickedHandler = async (answer) => {
     await endQuiz();
   }
 
-  isAnswering.value = false; // Définir l'état de chargement à false après le traitement
+  isAnswering.value = false; // Clear the loading state once processed
 };
 
 const endQuiz = async () => {

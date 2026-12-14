@@ -1,3 +1,7 @@
+# docker-compose.yml — LOCAL
+# Run: docker compose up --build   ->   http://localhost:8080
+# Server twin: docker-compose.prod.yml (same services, internal ports,
+# variables and mount paths: every change goes into both files).
 services:
   quiz-app-ui:
     build: ./quiz-ui
@@ -10,7 +14,7 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.quiz-app.rule=Host(`localhost`)"
       - "traefik.http.routers.quiz-app.entrypoints=web"
-      - "traefik.http.services.quiz-app.loadbalancer.server.port=80"
+      - "traefik.http.services.quiz-app.loadbalancer.server.port=8080"
 
   quiz-app-api:
     build: ./quiz-api
@@ -20,6 +24,7 @@ services:
       - DB_FILE=/app/data/quiz.db
       - PASSWORD=${PASSWORD}
       - JWT_SECRET=${JWT_SECRET}
+      - TRUSTED_PROXY_COUNT=${TRUSTED_PROXY_COUNT:-2}
     volumes:
       - ./.docker-data/data:/app/data
     networks:
@@ -30,6 +35,7 @@ services:
       - "traefik.http.routers.quiz-app-api.entrypoints=web"
       - "traefik.http.services.quiz-app-api.loadbalancer.server.port=5000"
 
+  # Local-only Traefik: routes /api to the API and the rest to the UI, like on the server
   traefik:
     image: traefik:v3
     container_name: quiz-app_traefik

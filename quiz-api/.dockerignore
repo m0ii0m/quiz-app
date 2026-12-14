@@ -2,9 +2,11 @@
 venv/
 .vscode
 __pycache__
+.ruff_cache/
 *.db
 .env
 .env-dev
 .git
 .docker-data/
 *.code-workspace
+requirements-dev.txt

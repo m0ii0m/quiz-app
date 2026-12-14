@@ -1,24 +1,34 @@
-# Image de l'API basée sur une image python
-FROM python:3.13-alpine
+# Stage 1: install the Python dependencies into a virtualenv
+FROM python:3.13.18-alpine3.25 AS build
 
-WORKDIR /app
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
-# Dépendances d'abord, pour profiter du cache Docker
-COPY requirements.txt requirements.txt
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-ENV FLASK_DEBUG=0 \
+# Stage 2: runtime image with the virtualenv and the code only
+FROM python:3.13.18-alpine3.25
+
+RUN addgroup -S app && adduser -S -G app app
+
+COPY --from=build /opt/venv /opt/venv
+
+ENV PATH="/opt/venv/bin:$PATH" \
+    FLASK_DEBUG=0 \
     FLASK_ENV=production \
     FLASK_APP=app.py \
     PYTHONUNBUFFERED=1
 
-# Code + modèle de base vide (db_empty.db.save)
+WORKDIR /app
+
+# Code + empty database template (db_empty.db.save)
 COPY . .
 
-# La base vit dans /app/data (bind mount) ; elle est créée au démarrage depuis le modèle si absente
-RUN mkdir -p /app/data
+# The database lives in /app/data (bind mount); it is created at startup from the template if missing
+RUN mkdir -p /app/data && chown app:app /app/data
 
-LABEL maintainer="HO Richard <richard.ho@edu.esiee.fr>"
+USER app
 
 EXPOSE 5000
 

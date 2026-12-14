@@ -9,7 +9,7 @@ class Question:
     @classmethod
     def from_payload(cls, payload: dict):
         return cls(
-            id          = None,  # attribué par SQLite à l'insertion
+            id          = None,  # assigned by SQLite on insert
             title       = payload.get("title"),
             image       = payload.get("image"),
             text        = payload.get("text"),

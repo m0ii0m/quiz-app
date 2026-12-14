@@ -40,10 +40,10 @@ DebugService.log('Received currentQuestion:', props.currentQuestion);
 .question-display-container {
   width: 100%;
   max-width: 800px;
-  min-height: 500px; /* Hauteur fixe */
+  min-height: 500px; /* Fixed height */
   display: flex;
   flex-direction: column;
-  justify-content: space-between; /* Espace les éléments verticalement */
+  justify-content: space-between; /* Spread items vertically */
   background-color: #2c2c2c;
   border: 2px solid var(--color-border);
   border-radius: 10px;
@@ -58,7 +58,7 @@ DebugService.log('Received currentQuestion:', props.currentQuestion);
 }
 
 .question-header {
-  min-height: 100px; /* Hauteur minimale pour le titre/texte */
+  min-height: 100px; /* Minimum height for the title/text */
   margin-bottom: 15px;
 }
 
@@ -86,7 +86,7 @@ img {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: auto; /* Pousse les réponses vers le bas */
+  margin-top: auto; /* Push the answers to the bottom */
 }
 
 a {

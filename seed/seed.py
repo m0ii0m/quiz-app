@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Remplit le quiz via l'API : supprime toutes les questions puis recrée celles de questions.json.
+"""Fill the quiz through the API: delete every question, then recreate those of questions.json.
 
-L'ordre des questions dans questions.json donne leur position (1, 2, 3...).
-Le champ "image" est un chemin relatif à ce dossier, envoyé en data URI base64.
+The order of the questions in questions.json gives their position (1, 2, 3...).
+The "image" field is a path relative to this folder, sent as a base64 data URI.
 
-Usage :
-    PASSWORD=... python3 seed/seed.py                                   # local : http://localhost:8080/api
+Usage:
+    PASSWORD=... python3 seed/seed.py                                   # local: http://localhost:8080/api
     BASE_URL=https://quiz.moiiom.fr/api PASSWORD=... python3 seed/seed.py
 
-Sans PASSWORD, le mot de passe est demandé. Hors localhost, une confirmation est demandée
-(ajouter --yes pour la sauter). Aucune dépendance en dehors de la bibliothèque standard.
+Without PASSWORD, the password is prompted for. Outside localhost, a confirmation is asked
+(pass --yes to skip it). No dependency outside the standard library.
 """
 import base64
 import getpass
@@ -41,7 +41,7 @@ def call(method, path, data=None, token=None):
 
 def expect(status, text, wanted, what):
     if status != wanted:
-        sys.exit(f"Échec : {what} -> HTTP {status} {text[:200]}")
+        sys.exit(f"Failed: {what} -> HTTP {status} {text[:200]}")
 
 
 def image_data_uri(relative_path):
@@ -55,18 +55,18 @@ def main():
 
     host = urlparse(BASE_URL).hostname
     if host not in ("localhost", "127.0.0.1") and "--yes" not in sys.argv:
-        answer = input(f"Toutes les questions de {BASE_URL} vont être supprimées puis recréées. Continuer ? [o/N] ")
+        answer = input(f"Every question on {BASE_URL} will be deleted and recreated. Continue? [y/N] ")
         if answer.strip().lower() not in ("o", "oui", "y", "yes"):
-            sys.exit("Annulé.")
+            sys.exit("Cancelled.")
 
-    password = os.environ.get("PASSWORD") or getpass.getpass("Mot de passe admin : ")
+    password = os.environ.get("PASSWORD") or getpass.getpass("Admin password: ")
     status, text = call("POST", "/login", {"password": password})
     expect(status, text, 200, "login")
     token = json.loads(text)["token"]
 
     status, text = call("DELETE", "/questions/all", token=token)
-    expect(status, text, 204, "suppression des questions")
-    print(f"{BASE_URL} : questions supprimées")
+    expect(status, text, 204, "delete questions")
+    print(f"{BASE_URL}: questions deleted")
 
     for position, question in enumerate(questions, start=1):
         payload = dict(question, position=position)
@@ -77,11 +77,11 @@ def main():
         print(f"  {position:2d}. {question['title']}")
 
     status, text = call("GET", "/quiz-info")
-    expect(status, text, 200, "vérification")
+    expect(status, text, 200, "check")
     size = json.loads(text)["size"]
     if size != len(questions):
-        sys.exit(f"Échec : {size} questions en base, {len(questions)} attendues")
-    print(f"OK : {size} questions en base")
+        sys.exit(f"Failed: {size} questions in the database, {len(questions)} expected")
+    print(f"OK: {size} questions in the database")
 
 
 if __name__ == "__main__":
