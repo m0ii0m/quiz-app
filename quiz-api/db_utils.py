@@ -1,4 +1,7 @@
-import  os, shutil, sqlite3
+import os
+import shutil
+import sqlite3
+
 from models import Answers, Question
 
 

@@ -6,13 +6,13 @@ const isSaving = ref(false);
 const fileReader = new FileReader();
 const fileInput = ref(null);
 const file = ref(null);
-const fileDataUrl = ref('');
+const imageDataUrl = ref('');
 
 watch(
   () => props.fileDataUrl,
   (newValue, oldValue) => {
     if (newValue !== oldValue) {
-      fileDataUrl.value = newValue;
+      imageDataUrl.value = newValue;
     }
   }
 );
@@ -22,9 +22,9 @@ onMounted(() => {
     'load',
     () => {
       // fileReader holds a b64 string of the image
-      fileDataUrl.value = fileReader.result;
+      imageDataUrl.value = fileReader.result;
       isSaving.value = false;
-      emit('file-change', fileDataUrl.value);
+      emit('file-change', imageDataUrl.value);
     },
     false
   );
@@ -56,7 +56,7 @@ function clickRemoveImageHandler(event) {
     class="input-file"
     ref="fileInput"
   />
-  <a class="remove-link" href="#" v-if="fileDataUrl" @click="clickRemoveImageHandler"
+  <a class="remove-link" href="#" v-if="imageDataUrl" @click="clickRemoveImageHandler"
     >Supprimer l'image</a
   >
 </template>

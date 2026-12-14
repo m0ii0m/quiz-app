@@ -1,7 +1,8 @@
-from collections import deque
-from jwt_utils import decode_token
 import threading
 import time
+from collections import deque
+
+from jwt_utils import decode_token
 
 
 def extract_and_decode_token(request):
