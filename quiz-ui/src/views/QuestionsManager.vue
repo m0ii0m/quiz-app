@@ -4,7 +4,6 @@ import QuestionDisplay from '../components/QuestionDisplay.vue';
 import quizApiService from '@/services/QuizApiService';
 import participationStorageService from '@/services/ParticipationStorageService';
 import { useRouter } from 'vue-router';
-import HeaderDisplay from '@/components/HeaderDisplay.vue';
 import DebugService from '@/services/DebugService';
 
 const currentQuestion = ref(null);

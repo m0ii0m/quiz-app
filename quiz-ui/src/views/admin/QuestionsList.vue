@@ -24,7 +24,6 @@ async function loadQuestions() {
   loading.value = true;
   errorMsg.value = '';
   try {
-    const token = localStorage.getItem('token');
     /*
     const resp = await quizApiService.call('get', '/questions', null, token);
     questions.value = resp?.data ?? [];

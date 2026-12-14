@@ -1,7 +1,10 @@
-from models import *
+import hmac
+import os
+
 from dotenv import load_dotenv
 from flask import Flask, request
 from flask_cors import CORS
+from models import Answers, Participation, Question
 from werkzeug.exceptions import NotFound
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -9,9 +12,9 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 # Load environment variables from .env file (before importing jwt_utils, which reads JWT_SECRET)
 load_dotenv()
 
-from jwt_utils import build_token
-from utils import *
-import db_utils, hmac, os
+import db_utils  # noqa: E402
+from jwt_utils import build_token  # noqa: E402
+from utils import RateLimiter, extract_and_decode_token  # noqa: E402
 
 DB_FILE = os.getenv('DB_FILE', 'quiz.db')
 PASSWORD = os.getenv('PASSWORD')
@@ -160,7 +163,7 @@ def PostLogin():
 @app.route('/questions', methods=['POST'])
 def PostQuestions():
     try:
-        token = extract_and_decode_token(request)
+        extract_and_decode_token(request)
     except Exception as e:
         return str(e), 401
 
@@ -205,7 +208,7 @@ def PostQuestions():
 @app.route('/rebuild-db', methods=['POST'])
 def PostRebuildDB():
     try:
-        token = extract_and_decode_token(request)
+        extract_and_decode_token(request)
     except Exception as e:
         return str(e), 401
 
@@ -244,7 +247,7 @@ def PostParticipation():
             return "Error fetching question count", 500
 
         correct_answers = db_utils.get_all_correct_answers(db_connection)
-        if correct_answers is []:
+        if len(correct_answers) != total_questions:
             db_utils.close_connection(db_connection)
             return "Error fetching correct answers", 500
 
@@ -272,7 +275,7 @@ def PostParticipation():
 @app.route('/questions/<int:id>', methods=['DELETE'])
 def DeleteQuestionById(id):
     try:
-        token = extract_and_decode_token(request)
+        extract_and_decode_token(request)
     except Exception as e:
         return str(e), 401
 
@@ -300,7 +303,7 @@ def DeleteQuestionById(id):
 @app.route('/questions/all', methods=['DELETE'])
 def DeleteAllQuestions():
 	try:
-		token = extract_and_decode_token(request)
+		extract_and_decode_token(request)
 	except Exception as e:
 		return str(e), 401
 
@@ -333,7 +336,7 @@ def DeleteAllQuestions():
 @app.route('/participations/all', methods=['DELETE'])
 def DeleteAllParticipations():
 	try:
-		token = extract_and_decode_token(request)
+		extract_and_decode_token(request)
 	except Exception as e:
 		return str(e), 401
 
@@ -361,7 +364,7 @@ def DeleteAllParticipations():
 @app.route('/questions/<int:id>', methods=['PUT'])
 def UpdateQuestionById(id):
     try:
-        token = extract_and_decode_token(request)
+        extract_and_decode_token(request)
     except Exception as e:
         return str(e), 401
 

@@ -1,7 +1,7 @@
-import jwt
 import datetime
 import os
-from werkzeug.exceptions import Unauthorized
+
+import jwt
 
 
 class JwtError(Exception):
@@ -26,8 +26,8 @@ def build_token():
     """
     try:
         payload = {
-            'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=expiration_in_seconds),
-            'iat': datetime.datetime.now(datetime.timezone.utc),
+            'exp': datetime.datetime.now(datetime.UTC) + datetime.timedelta(seconds=expiration_in_seconds),
+            'iat': datetime.datetime.now(datetime.UTC),
             'sub': 'quiz-app-admin'
         }
         return jwt.encode(
@@ -49,7 +49,7 @@ def decode_token(auth_token):
         payload = jwt.decode(auth_token, secret, algorithms="HS256")
         # if decoding did not fail, this means we are correctly logged in
         return payload['sub']
-    except jwt.ExpiredSignatureError:
-        raise JwtError('Signature expired. Please log in again.')
-    except jwt.InvalidTokenError as e:
-        raise JwtError('Invalid token. Please log in again.')
+    except jwt.ExpiredSignatureError as err:
+        raise JwtError('Signature expired. Please log in again.') from err
+    except jwt.InvalidTokenError as err:
+        raise JwtError('Invalid token. Please log in again.') from err
