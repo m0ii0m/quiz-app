@@ -1,5 +1,5 @@
 # Stage 1: install the Python dependencies into a virtualenv
-FROM python:3.13.18-alpine3.25 AS build
+FROM python:3.15.2-alpine3.25 AS build
 
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
@@ -8,7 +8,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Stage 2: runtime image with the virtualenv and the code only
-FROM python:3.13.18-alpine3.25
+FROM python:3.15.2-alpine3.25
 
 RUN addgroup -S app && adduser -S -G app app
 
